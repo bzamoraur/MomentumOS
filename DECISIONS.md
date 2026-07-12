@@ -259,3 +259,38 @@ shipped entities (no `WeeklyReview`, a `rootCause` step that was deferred).
 **Consequences.** A new session can trust the docs again; drift is now a named review
 failure rather than an accident. The pilot remains the gate for all feature work.
 **Source.** Fable 5 optimization audit, 2026-07-12.
+
+## ADR-0017 — Durable, trustworthy persistence (pilot-feedback response, part 1 of 2)
+**Context.** First pilot feedback (owner, PROJECT_EXPORT ①): "The things I saved the day
+before are not being saved… each day it's like starting from scratch." A four-way
+diagnosis (bug-hunt + cited iOS/PWA research + differentiator-gap audit + product-critic)
+found **no data-loss bug** in a stable single browser context — saves fire synchronously on
+every edit and reload returns the prior entries. The real causes are: (1) autosave is
+**invisible** — no save button and no confirmation, so the owner can't tell it worked;
+(2) the ledger is **undefended against browser eviction** — `localStorage` is best-effort
+storage that Safari 17+ can evict under storage pressure/quota (WebKit blog 14403), and the
+app never requested persistent mode; (3) on iOS the same URL opened in a **Safari tab uses a
+separate storage silo** from the installed home-screen app, so opening a bookmark instead of
+the icon shows an empty store (high-likelihood perceived cause; reasoned inference from
+consistent developer reports). The deeper gap — no in-app view of one's own record — is
+addressed separately (see ADR draft in part 2 / the Record view PR).
+**Decision.**
+- **Request persistent storage** on load: a root-mounted `PersistStorage` client component
+  calls `navigator.storage.persist()` via a feature-detected, non-throwing `lib/storage.ts`
+  helper. Best-effort and idempotent; absent on iOS < 17 where it no-ops. An installed
+  web app is a favorable grant heuristic. This is a durability *hint*, not a guarantee — the
+  durable escape hatch remains user-initiated export.
+- **Surface a quiet trust signal** on the deck and weekly review: "Saves automatically · on
+  this device" (replacing an empty state), keeping the existing "Not saving — storage
+  unavailable" warning when a write fails. Copy describes behavior; it never claims a save
+  that didn't happen.
+- **Nudge home-screen use** with a one-line, non-nagging `HomeScreenHint` shown only when
+  not running standalone, to counter the Safari-tab-vs-icon silo confusion.
+**Status.** Accepted (this PR). No new entity, no score, nothing leaves the device.
+**Consequences.** The single on-device copy is now defended where the browser allows it, and
+the owner can see that the app saves. `persist()` does not merge iOS storage silos and does
+not survive a user "Clear Website Data", so export remains the true backup — reinforced in
+the footer copy. Reintroducing cloud sync/accounts for durability would still require its own
+ADR with new evidence.
+**Source.** Pilot feedback ① (owner, 2026-07-05); diagnosis workflow (this session);
+WebKit "Updates to Storage Policy" (blog 14403, 2023-09-18); MDN `StorageManager.persist`.

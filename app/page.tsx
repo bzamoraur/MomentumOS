@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { InteractiveDeck } from "@/components/deck/interactive-deck";
+import { HomeScreenHint } from "@/components/home-screen-hint";
 
 export default function Page() {
   return (
@@ -37,12 +38,13 @@ export default function Page() {
         </p>
       </header>
 
+      <HomeScreenHint />
+
       <InteractiveDeck />
 
       <footer className="mt-2 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-        Your ledger starts empty and lives only in this browser — export it any
-        time. The Weekly Confrontation and commitment carry-forward arrive next.
-        See <span className="font-mono text-foreground">PRD.md</span>.
+        Your ledger starts empty, saves automatically as you type, and lives only
+        in this browser on this device. Export it any time to keep a durable copy.
       </footer>
     </main>
   );

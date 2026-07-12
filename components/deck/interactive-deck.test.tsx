@@ -100,6 +100,12 @@ describe("InteractiveDeck", () => {
     ).toBeInTheDocument();
   });
 
+  it("reassures the user that entries save automatically on this device", async () => {
+    render(<InteractiveDeck />);
+    await screen.findByPlaceholderText(KEYSTONE_PLACEHOLDER);
+    expect(screen.getByText(/Saves automatically/i)).toBeInTheDocument();
+  });
+
   it("shows the minimum-viable-day note until a priority is added", async () => {
     const user = userEvent.setup();
     render(<InteractiveDeck />);

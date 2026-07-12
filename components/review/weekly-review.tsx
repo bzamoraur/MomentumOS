@@ -243,9 +243,13 @@ export function WeeklyReview() {
 
       <div className="flex items-center justify-between gap-3">
         <ExportButtons state={state} />
-        {!saveOk ? (
+        {saveOk ? (
+          <span className="text-xs text-muted-foreground">
+            Saves automatically · on this device
+          </span>
+        ) : (
           <Badge variant="warning">Not saving — storage unavailable</Badge>
-        ) : null}
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,8 @@
 
 > Purpose: the one file a new session (human or agent) reads to know exactly where the
 > project stands. Update it in any PR that changes behavior, entities, or scope
-> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (post-audit refresh).
+> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (pilot-feedback
+> reprioritization — see §Decisions and §Queued work).
 
 ## What this is
 
@@ -16,11 +17,12 @@ PWA; no backend, no auth, no analytics. First user: the owner.
 | Milestone | Status |
 |---|---|
 | GitHub PRs #1–#8 (skeleton → preferences) | ✅ all merged to `main` |
-| Quality gate (typecheck + 68 tests + build + lint) | ✅ green on `main` |
+| Quality gate (typecheck + 82 tests + build + lint) | ✅ green (68 on `main`; 82 with this PR) |
 | Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live, owner-verified on device |
 | Read-only optimization audit (`docs/AUDIT-2026-07.md`) | ✅ done — small hardening PRs queued |
-| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏳ **next milestone — owner action** |
-| Phase 2 wishlist | 🚧 parked behind pilot (`BACKLOG.md` §4) |
+| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏸️ **started 2026-07-05, paused** — feedback ① exposed a core-visibility gap (below); restart after the record-gap PRs land |
+| Record-gap fixes (pilot feedback ①): durable/trusted persistence + in-app Record view | 🔨 **in progress** — 2 small PRs (ADR-0017 + Record-view ADR) |
+| Phase 2 wishlist | 🚧 parked behind a *valid* pilot (`BACKLOG.md` §4) |
 
 ## Shipped surface (what a user can do today)
 
@@ -33,12 +35,16 @@ PWA; no backend, no auth, no analytics. First user: the owner.
 - `/preview` — clearly-labeled, non-persisted sample week.
 - Persistence: `localStorage` (`momentum-os:v1`), schema v2 with v1→v2 migration,
   fail-safe corrupt-recovery (write-once backup, never silent wipe), past-day immutability,
-  empty-first (no seeded fiction).
+  empty-first (no seeded fiction). Autosave is **best-effort durable**: the app requests
+  persistent storage (`navigator.storage.persist()`, ADR-0017) so the browser keeps the
+  ledger out of the eviction pool, shows a quiet "Saves automatically · on this device"
+  signal, and nudges home-screen use to avoid the iOS Safari-tab storage silo. Export
+  remains the only guaranteed backup.
 
 ## Architecture at a glance
 
 `localStorage → lib/repository (fail-safe seam) → lib/{types,signals,week,export,date}
-(pure, TDD) → app/ routes → components/`. 68 tests (node env for pure logic, per-file
+(pure, TDD) → app/ routes → components/`. 82 tests (node env for pure logic, per-file
 jsdom for interaction). CI runs the full gate on every PR; Vercel builds previews per PR
 and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 
@@ -62,33 +68,53 @@ and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 | 0014 | Graceful re-entry = silence + the strip; re-entry banner deliberately NOT built |
 | 0015 | Preferences UI; week-start future-only; cap non-destructive |
 | 0016 | Audit outcome: docs-sync rule, SPEC_BRIEF historical, hardening PRs queued |
+| 0017 | Durable/trusted persistence (pilot-feedback pt.1): request persistent storage, "saves automatically" signal, home-screen hint |
 
 ## Decisions PENDING (owner)
 
-1. **Start date for the 7-day pilot** — everything else is gated on it.
-2. **LICENSE** — none exists (all-rights-reserved by default). Choose: keep private/no
-   license, or add MIT/other. (Audit finding, info-level.)
-3. **Repo settings (GitHub UI, owner-only):** enable Dependabot alerts + secret-scanning
-   push protection (Settings → Code security). Zero-code, recommended.
-4. **Auto-merge policy** — allow auto-merge on green CI for docs-only PRs, or keep
-   manual-merge-everything.
-5. **Preferences-validation semantics** (from audit): a stored blob with structurally
-   valid but field-invalid `preferences` currently loads as `ok`; decide corrupt-recover
-   vs default-fill before the test-gap PR pins it.
-6. **Post-pilot:** which Phase 2 item (if any) earns an ADR — see `BACKLOG.md` §4.
+> Pilot feedback ① drives this PR (durable/trusted persistence) and the next (in-app Record
+> view). The owner also answered decisions #2–#6 this session; each is **recorded in the PR
+> that implements it** (not here), to keep this persistence PR to one reviewable concern.
 
-## Queued work (agent-side, small PRs — full detail in `docs/AUDIT-2026-07.md` §11–12)
+1. **Pilot** — started 2026-07-05; feedback: *not satisfied — "each day it's like starting
+   from scratch; give more value / tracking."* Diagnosis (this session): no data-loss bug,
+   but the differentiator (seeing your own record) is unshipped in-app, autosave is invisible,
+   and the ledger was undefended against eviction. **Reprioritized:** ship the record-gap
+   fixes (ADR-0017 here, then the in-app Record view) before resuming CI/gate hardening, and
+   **restart the pilot** once the Record view lands.
+2. **LICENSE** — recorded/added in the dedicated LICENSE PR.
+3. **Repo security settings** (Dependabot alerts + secret-scanning push protection) — owner
+   GitHub-UI action; Dependabot config ships in the guard-hook PR.
+4. **Auto-merge for docs-only PRs on green CI** — owner GitHub-UI action.
+5. **Preferences-validation semantics** — pinned in the test-gap PR.
+6. **Post-pilot:** which Phase 2 item (if any) earns an ADR — decided from a *valid* pilot's
+   evidence (`BACKLOG.md` §4).
 
-1. **CI/gate hardening:** `permissions: contents: read`, SHA-pin actions, job timeout +
+## Queued work (agent-side, small PRs)
+
+**Record-gap PRs first (pilot feedback ①) — the differentiator must be visible and the
+ledger safe before a valid pilot:**
+
+1. **Durable/trusted persistence (ADR-0017, this PR):** request persistent storage,
+   "saves automatically" signal, home-screen hint. ⏳ in review.
+2. **In-app Record view:** read-only route rendering the owner's own past days verbatim
+   (reuse `DailyDeck`), immutable, no score, empty-first; also surfaces past weekly verdicts.
+   Needs its own ADR.
+
+**Then the audit hardening PRs (`docs/AUDIT-2026-07.md` §11–12), unchanged in substance:**
+
+3. **CI/gate hardening:** `permissions: contents: read`, SHA-pin actions, job timeout +
    concurrency-cancel, `packageManager` field, fold lint into `pnpm run check`.
-2. **Test-gap closure:** export-buttons test (recovery escape hatch!), weekly-review
-   recovery tests, migration edge tests (future schemaVersion, invalid preferences).
-3. **Operating-model:** PreToolUse guard hook for dangerous commands; Dependabot config.
-4. **Optional:** CSP headers; automated a11y smoke; LICENSE file (needs decision #2).
+4. **Test-gap closure:** export-buttons test (recovery escape hatch!), weekly-review
+   recovery tests, migration edge tests (future schemaVersion; invalid preferences —
+   validation semantics pinned in that PR, decision #5).
+5. **Operating-model:** PreToolUse guard hook for dangerous commands; Dependabot config.
+6. **LICENSE:** add MIT + `package.json` license field + ADR (decision #2).
+7. **Optional:** CSP headers; automated a11y smoke.
 
 ## Key metrics (verified 2026-07-12)
 
-- Tests: **68/68 green** · Gate: green · Open PRs: 0 · Open TODO/FIXME in code: 0
-- Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI)
-- First Load JS: ~102–120 kB per route; all routes static/client-local
+- Tests: **82/82 green** · Gate: green · Open PRs: 1 (durable-persistence, this) · Open TODO/FIXME in code: 0
+- Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI) — no new deps
+- First Load JS: ~102–121 kB per route; all routes static/client-local
 - Docs: 13 root + 5 in `docs/` — refreshed and coherent as of this snapshot

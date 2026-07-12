@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { PersistStorage } from "@/components/persist-storage";
 
 export const metadata: Metadata = {
   title: "Momentum OS",
@@ -23,7 +24,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <PersistStorage />
+      </body>
     </html>
   );
 }

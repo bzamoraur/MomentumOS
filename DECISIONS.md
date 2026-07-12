@@ -294,3 +294,36 @@ the footer copy. Reintroducing cloud sync/accounts for durability would still re
 ADR with new evidence.
 **Source.** Pilot feedback ① (owner, 2026-07-05); diagnosis workflow (this session);
 WebKit "Updates to Storage Policy" (blog 14403, 2023-09-18); MDN `StorageManager.persist`.
+
+## ADR-0018 — In-app Record view (pilot-feedback response, part 2 of 2)
+**Context.** The differentiator (ADR-0004) is "longitudinal self-confrontation — showing the
+user their own un-editable record." The differentiator-gap audit (this session) found it
+**only half-shipped**: the app surfaced *derived facts* (the self-record strip) and an
+*export file*, but had **no in-app view of the user's own past entries verbatim**. The one
+full read-only day renderer (`DailyDeck`) existed solely on `/preview`, over **fictional**
+sample data badged "not your data." Meanwhile the append-once weekly verdicts
+(`state.reviews`) were **write-only** — recorded, then never shown back in the UI. This is
+the core reason the owner felt each day was "starting from scratch": there was literally
+nowhere to look at what they had done.
+**Decision.** Add a read-only `/record` route ("Your record") that renders the owner's own
+**real** history, newest-first:
+- **Past days verbatim** — every *meaningful* entry strictly before today, each rendered by
+  the existing `DailyDeck` (reused unchanged) under a date heading. Today is excluded: it is
+  still editable on the deck and only becomes part of the record once it elapses (keeps the
+  "un-editable record" invariant crisp; immutability is already enforced structurally by
+  `updateEntry`).
+- **Weekly verdicts** — the previously invisible `reviews` shown read-only (week · committed ·
+  kept/partial/missed · why), so the once-only grade can be confronted, not just filed.
+- **Empty-first** (ADR-0011): the real ledger starts empty and points to `/preview` for
+  "what it becomes"; no fiction is seeded. Fails safe into the same read-only recovery branch
+  as the deck.
+- Reached via a new "Record" link in the deck header.
+**Status.** Accepted (this PR). No new entity, **no score, no charts, no streaks** — the
+non-goals hold; this is readback, not analytics.
+**Consequences.** The differentiator is now actually delivered in-app, not demoed with fake
+data, and the weekly verdict is no longer write-only. Long histories render as a tall scroll
+(acceptable for MVP); a compact one-line-per-day summary or pagination is a *follow-up, not
+built now*. A future edit that added per-day completion % or streaks here would re-import the
+score that ADR-0002 cut — explicitly out of bounds.
+**Source.** Pilot feedback ① (owner, 2026-07-05); differentiator-gap audit (this session);
+ADR-0004 (differentiator), ADR-0011 (empty-first / immutability), ADR-0002 (no score).

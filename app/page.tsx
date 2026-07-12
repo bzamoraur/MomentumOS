@@ -10,7 +10,13 @@ export default function Page() {
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Momentum OS
           </span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+            <Link
+              href="/record"
+              className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Record
+            </Link>
             <Link
               href="/review"
               className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"

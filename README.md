@@ -20,15 +20,20 @@ issues no medical, training, sleep, or nutrition advice, ever.
 
 ## Status
 
-**MVP complete (PRs #1–#8 merged). Awaiting the 7-day pilot.**
-Shipped: the interactive, persistent Daily Command Deck (empty-first, fail-safe
-recovery, invisible autosave); the Weekly Confrontation at `/review` (append-once
-verdicts + optional carried-forward commitment); one-tap JSON/Markdown export;
-editable preferences at `/settings`; installable PWA; the minimum-viable-day path.
-Gate verified green: typecheck + 68 tests + build + lint (label: Verified fact — run
+**MVP complete + pilot-feedback fixes shipped (PRs #1–#11). The 7-day pilot restarts
+next.** Shipped: the interactive, persistent Daily Command Deck (empty-first, fail-safe
+recovery, autosave with a visible trust signal); the Weekly Confrontation at `/review`
+(append-once verdicts + optional carried-forward commitment); **your own record at
+`/record`** (past days verbatim + weekly verdicts, read-only — ADR-0018); one-tap
+JSON/Markdown export; editable preferences at `/settings`; installable PWA with
+persistent-storage request (ADR-0017); the minimum-viable-day path.
+Gate verified green: typecheck + 89 tests + build + lint (label: Verified fact — run
 `pnpm run check && pnpm run lint` to reproduce). A read-only seeded sample lives at
-`/preview`; the real ledger starts empty. **Next step is not more features** — it is
-the pre-registered 7-day pilot (`PROJECT_CHARTER.md`, `docs/PILOT_GUIDE.md`).
+`/preview`; the real ledger starts empty. The first pilot week (2026-07-05) was voided
+by feedback — data felt lost because the record wasn't visible in-app; ADR-0017/0018
+are the response. **Next step is still not more features** — it is restarting the
+pre-registered 7-day pilot (`PROJECT_CHARTER.md`, `docs/PILOT_GUIDE.md`). Live status:
+`docs/PROJECT_EXPORT.md`.
 
 ## The honest cheaper-test note
 
@@ -55,7 +60,12 @@ pnpm run check    # typecheck + test + build (the gate)
 
 ## Run it on your phone
 
-No backend, no env vars — deploy from the repo in ~2 minutes:
+The owner's instance deploys automatically from `main`:
+**https://momentum-os-seven.vercel.app** (label: Verified fact — Vercel project
+`momentum-os`, deployment READY, verified 2026-07-12). Always open it from the
+Home-Screen icon — on iOS a Safari tab uses *separate* storage from the installed app.
+
+To deploy your own (no backend, no env vars, ~2 minutes):
 
 1. At **vercel.com**, sign in with GitHub → **Add New… → Project** → import this repo.
 2. Leave defaults (Vercel auto-detects Next.js + pnpm) and **Deploy**.
@@ -69,7 +79,7 @@ live only in that browser's `localStorage`; use **Export** for a portable copy.
 
 | Path           | What lives there                                                      |
 | -------------- | -------------------------------------------------------------------- |
-| `app/`         | Next.js App Router routes: `/` deck, `/review`, `/settings`, `/preview`. |
+| `app/`         | Next.js App Router routes: `/` deck, `/review`, `/record`, `/settings`, `/preview`. |
 | `components/`  | Presentational + client components (deck, review, settings, ui).     |
 | `lib/`         | Framework-free domain logic: `types`, `signals`, `repository`, `week`, `export`, `date`. Fully tested (co-located `*.test.ts`). |
 | `mock-data/`   | Fictional seed history (TS module) feeding the `/preview` sample only. |
@@ -79,8 +89,9 @@ live only in that browser's `localStorage`; use **Export** for a portable copy.
 
 ## Docs index
 
-The 13 root docs are the product/engineering spec; `docs/` holds supplementary
-material. Everything is coherent with `docs/SPEC_BRIEF.md` (the single source of truth).
+The root docs are the product/engineering spec; `docs/` holds supplementary material.
+Canon order (ADR-0016): code > root docs + `DECISIONS.md` > `docs/SPEC_BRIEF.md`, which
+is the **historical** founding brief, not the source of truth.
 
 | Doc                            | One-line description                                            |
 | ------------------------------ | -------------------------------------------------------------- |

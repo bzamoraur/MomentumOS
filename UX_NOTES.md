@@ -54,13 +54,13 @@ Skipping is the base case, not the failure case. A weekly instrument used by amb
 - **Re-entry copy is diagnosis, not judgment.** On return after a gap, lead with what the trace shows ("4 days unlogged; keystone protected 1 of last 3 answered") and a single low-friction next action. No guilt copy, no broken-streak shaming.
 - **Minimum viable day.** On a brutal day the ritual collapses to two taps: name the keystone, and (end of day) did I protect it? Everything else hides. This preserves the one signal the weekly review most needs and keeps the trace continuous. A two-tap day still counts as logged.
 
-## The seeded-demo-data decision
+## The sample-data decision (shipped as `/preview`)
 
-Slice 1 renders from a 14-day mock history in `/mock-data` and is read-only and static. Deliberate (brief §10):
-
-- **Determinism.** A static seed makes the page identical on every load, so typecheck + signals unit tests + build are the whole quality gate. No clock-dependent or input-dependent rendering to make tests flaky.
-- **The differentiator is visible on day one.** Longitudinal confrontation needs history to exist. Seeding 14 days shows the self-record strip working immediately, before any persistence is built — proving the information architecture and the signals engine, not a dashboard.
-- **Real "today" + interactivity are PR2.** Live entry, localStorage behind a repository seam, and export come next. Splitting them keeps PR1 risk low (pure functions + presentational render) and isolates state — the actual risk — in its own PR.
+The real ledger is **empty-first** — mock history never enters the user's store (a
+confrontation instrument seeded with fictional days would be a lie; ADR-0011). The
+14-day fictional history in `/mock-data` feeds only the clearly-labeled, non-persisted
+`/preview` route ("Sample — not your data"), so a new user can see what a record looks
+like before they've earned one.
 
 ## Accessibility baseline
 
@@ -69,8 +69,15 @@ Slice 1 (read-only) establishes the floor; the rest lands with interactivity.
 - **Semantic landmarks.** `header` / `main` / `section` with real headings, not `div` soup. The self-record strip is a labeled region, read in DOM order.
 - **Contrast.** The token pair `#e7eaf0` on `#0a0c10` clears WCAG AA for body text; muted foreground `#8a93a6` is reserved for non-essential context, never load-bearing facts (Reasoned inference — verify exact ratios in the a11y pass).
 - **Decorative marks `aria-hidden`.** Any glyph or rule that is pure ornament is hidden from assistive tech so the fact text reads cleanly.
-- **Focus states arrive with interactivity.** Visible focus rings (`--ring: #3b82f6`), keyboard-reachable taps, and hit targets sized for thumb use are PR2 work, when there is something to focus. Tracked, not forgotten.
+- **Focus states (shipped with interactivity).** Inputs and buttons carry `focus-visible` rings (`--ring: #3b82f6`); toggles expose `aria-pressed`. A formal audited a11y pass (exact contrast ratios, screen-reader walkthrough) has NOT been done — tracked in the audit backlog, not forgotten.
 
-## Deferred UX
+## Shipped UX (was "deferred")
 
-Trend charts, weekly-review screen, preferences UI, onboarding cue setup (PWA / home-screen + habit anchor), export affordance, animation, light theme. Each earns its place in a later PR or stays cut (Product principle 8). None of them are the daily ritual or the self-record strip, which are the only two things slice 1 must get right.
+Weekly-review screen (`/review`), preferences UI (`/settings`), PWA/onboarding cue
+(installable app; ADR-0013), export affordance, minimum-viable-day note — all shipped.
+
+## Still deferred
+
+Trend charts (cut on principle — a chart invites optimizing the line), animation, light
+theme, in-app onboarding nudge copy (PR5c, optional). Each earns its place in a later PR
+or stays cut (Product principle 8).

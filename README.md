@@ -20,12 +20,15 @@ issues no medical, training, sleep, or nutrition advice, ever.
 
 ## Status
 
-**MVP slice 1: read-only Daily Command Deck rendered from seeded mock history.**
-Verified green: typecheck + unit tests (signals engine) + build all pass (label: Verified
-fact — run `pnpm run check` to reproduce). No interactivity, no persistence, no weekly
-review UI yet; those are later PRs (see `BACKLOG.md`). The slice exists
-to prove the honest information architecture and the signals engine against a 14-day
-seed, so the longitudinal confrontation is visible on day one.
+**MVP complete (PRs #1–#8 merged). Awaiting the 7-day pilot.**
+Shipped: the interactive, persistent Daily Command Deck (empty-first, fail-safe
+recovery, invisible autosave); the Weekly Confrontation at `/review` (append-once
+verdicts + optional carried-forward commitment); one-tap JSON/Markdown export;
+editable preferences at `/settings`; installable PWA; the minimum-viable-day path.
+Gate verified green: typecheck + 68 tests + build + lint (label: Verified fact — run
+`pnpm run check && pnpm run lint` to reproduce). A read-only seeded sample lives at
+`/preview`; the real ledger starts empty. **Next step is not more features** — it is
+the pre-registered 7-day pilot (`PROJECT_CHARTER.md`, `docs/PILOT_GUIDE.md`).
 
 ## The honest cheaper-test note
 
@@ -66,11 +69,11 @@ live only in that browser's `localStorage`; use **Export** for a portable copy.
 
 | Path           | What lives there                                                      |
 | -------------- | -------------------------------------------------------------------- |
-| `app/`         | Next.js App Router pages/layouts; server components compose the Deck. |
-| `components/`  | Presentational primitives (hand-placed, no shadcn CLI dependency).   |
-| `lib/`         | Framework-free domain logic: `types.ts`, `signals.ts`. Fully tested. |
-| `mock-data/`   | JSON seed history (14-day trace) that feeds slice 1.                 |
-| `tests/`       | Vitest unit tests; the signals engine is the primary test surface.   |
+| `app/`         | Next.js App Router routes: `/` deck, `/review`, `/settings`, `/preview`. |
+| `components/`  | Presentational + client components (deck, review, settings, ui).     |
+| `lib/`         | Framework-free domain logic: `types`, `signals`, `repository`, `week`, `export`, `date`. Fully tested (co-located `*.test.ts`). |
+| `mock-data/`   | Fictional seed history (TS module) feeding the `/preview` sample only. |
+| `tests/`       | Vitest setup + toolchain smoke test; interaction tests live beside components. |
 | `docs/`        | Supplementary: the canonical brief and the critique log.             |
 | `.claude/`     | Agent optimization layer (CLAUDE.md, subagents, skills, hook).       |
 
@@ -92,9 +95,12 @@ material. Everything is coherent with `docs/SPEC_BRIEF.md` (the single source of
 | `EVIDENCE_POLICY.md`           | The veracity protocol + audited claims with their caveats.     |
 | `SECURITY_AND_PRIVACY.md`      | Local-first stance; the hard no-health-advice boundary.        |
 | `DECISIONS.md`                 | ADRs, including the cut-the-score decision (ADR-0002).         |
-| `BACKLOG.md`                   | PR-sized roadmap (PR1 read-only → PR5 polish) + parking lot.   |
-| `docs/SPEC_BRIEF.md`           | Canonical brief; every other doc must agree with it.           |
+| `BACKLOG.md`                   | Shipped-PR record, parking lot, open questions, Phase 2 wishlist. |
+| `docs/SPEC_BRIEF.md`           | The founding brief (historical — see its header note).         |
 | `docs/CRITIQUE_LOG.md`         | The 4-lens critique + evidence audit that shaped the cuts.     |
+| `docs/PROJECT_EXPORT.md`       | Live status snapshot: shipped scope, decisions made/pending.   |
+| `docs/PILOT_GUIDE.md`          | Click-by-click 7-day pilot protocol + daily log template.      |
+| `docs/AUDIT-2026-07.md`        | Read-only optimization audit (Fable 5) + prioritized backlog.  |
 
 ## Stack
 

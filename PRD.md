@@ -31,8 +31,10 @@ generalizes.
 - **Self-record strip**: facts derived from the user's own history (keystone protection,
   longest priority slip, trade-off naming rate, compounding neglect, planned-vs-completed).
   No aggregate score.
-- **Weekly Confrontation**: last week's single commitment carried forward (kept/missed/
-  partial + why); read the signals; name one root cause; write exactly one new commitment.
+- **Weekly Confrontation**: last week's single commitment carried forward and closed with
+  an append-once kept/missed/partial verdict + why (`outcomeNote` carries the diagnosis;
+  a separate root-cause field was deferred, ADR-0012); then AT MOST one new commitment —
+  keep-the-same / set-new / none, never required.
 - **Local persistence** (localStorage behind a repository interface) + **one-tap export**
   (JSON/Markdown).
 - **Preferences**: the opinionated defaults (priority cap, prompts, windows) are editable
@@ -108,7 +110,8 @@ signals are derived, never stored.
 ## 6. UX flow
 See `UX_NOTES.md`. Summary: open → (morning) declare keystone + trade-off + ≤3 priorities
 (+ optional captures) → (end of day) answer keystone-protected → (weekly) Confrontation:
-grade last commitment → read signals → one root cause → one new commitment → export.
+close last week (verdict + why, once-only) → read that week's facts → optionally set/carry
+one commitment → export any time.
 
 ## 7. Quality bar & Definition of Done
 See `QUALITY_BAR.md`. A change is DONE when: it serves the thesis; `pnpm run check` and
@@ -120,8 +123,8 @@ default slipped in; and a draft PR documents what it does and does NOT do.
 See `PROJECT_CHARTER.md`. The MVP is validated only against pre-registered, observable
 criteria and a paper baseline — not against feelings.
 
-## 9. Build order
-PR1 (this PR): skeleton + docs + `.claude` layer + signals engine (TDD) + slice 1
-(read-only deck + strip). PR2: interactivity + localStorage repository + export. PR3:
-Weekly Confrontation + carry-forward. PR4: preferences + onboarding cue. PR5: re-entry/
-minimum-day polish + a11y. See `BACKLOG.md`.
+## 9. Build status
+**All MVP user stories (US-1…US-6) are shipped** across GitHub PRs #1–#8 — see the
+shipped-roadmap table in `BACKLOG.md` and the ADR trail in `DECISIONS.md`. A formal a11y
+pass remains open (audit backlog). The next milestone is the 7-day pilot
+(`PROJECT_CHARTER.md`, `docs/PILOT_GUIDE.md`), not more features.

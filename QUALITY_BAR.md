@@ -31,8 +31,9 @@ The gate is the contract: do not merge red, do not skip with `--no-verify`. (Rea
 - **Pure domain logic in `lib/` is TDD'd.** `lib/signals.ts` and `lib/types.ts` are framework-free. Write the failing test first.
 - **Functions must be total.** Every signal handles empty arrays, single entries, and missing optional fields (`keystoneProtected`, `compoundingAction`, `energy`) without throwing. Cover the empty/partial cases explicitly — they are the realistic ones (skipping is the base case, SPEC_BRIEF §4).
 - **Determinism.** Same input, same output. No clocks, no randomness, no I/O inside `lib/`. Tests assert exact values, not ranges.
-- **Components stay thin.** Slice 1 components are presentational and read-only; they receive computed facts as props and render them. No business logic, no signal computation in the component layer.
-- **Interaction tests land with interactivity.** Slice 1 ships no render/interaction tests because there is no interactivity yet (Product hypothesis: testing static markup adds churn, not signal). When PR2 introduces state and inputs, add render and interaction tests in the same PR as the behavior.
+- **Components stay thin.** Components render and capture input; signal computation and persistence invariants live in `lib/`. No business logic in the component layer.
+- **Interaction tests ship WITH the behavior (in force since PR #2).** Every stateful surface has jsdom + Testing Library coverage in the same PR that introduces it (deck, weekly review, preferences all have `*.test.tsx` beside them). A new interactive branch without a test is a review blocker.
+- **Security-sensitive paths get extra scrutiny.** Any diff touching `.claude/hooks/`, `.claude/settings.json`, or `.github/workflows/` can change what code executes automatically in sessions/CI — review those lines character-by-character, never skim.
 
 ## Diff discipline (mobile-review first)
 

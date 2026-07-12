@@ -15,7 +15,7 @@ Confronting yourself with last week's explicit commitment, and with the objectiv
 Declared before the pilot. All three must hold:
 1. **Adherence.** Opened and keystone declared on **≥6 of 7 days, unprompted** (we have no push; the retrieval cue is home-screen + habit anchor). *(Verified fact: notifications are out of MVP scope.)*
 2. **Loop closure follows.** In the week **after** a weekly commitment is written, **≥3 of the committed behaviors are actually kept**, verified against the daily trace — not self-reported.
-3. **Felt confrontation.** At least one daily/weekly signal (e.g. keystone protected 3/7, top priority slipped 4 days) prompts a written root cause the user says they would not have surfaced from a to-do list. *(Personal preference: judged by the owner; weak by design for n=1.)*
+3. **Felt confrontation.** At least one daily/weekly signal (e.g. keystone protected 3/7, top priority slipped 4 days) prompts a written "why" (the weekly review's `outcomeNote` — the deferred root-cause field's stand-in, ADR-0012) the user says they would not have surfaced from a to-do list. *(Personal preference: judged by the owner; weak by design for n=1.)*
 
 ## Kill / pivot criteria (pre-registered)
 - **Adherence floor.** Opened <4 of 7 days unprompted → the frictionless input is not frictionless enough, or the cue failed. Fix the input/cue before anything else.

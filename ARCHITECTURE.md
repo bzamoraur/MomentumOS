@@ -15,34 +15,37 @@ For *what* the product is and why the score was cut, see `SPEC_BRIEF.md` and `DE
 ## Diagram (text)
 
 ```
-  mock-data/*.json            <- seeded 14-day history (no real user data)
+  localStorage ("momentum-os:v1")     mock-data/history.ts (fictional, /preview only)
+        |                                   |
+        v                                   v
+  lib/repository.ts (fail-safe seam)  ------+
         |
         v
-  lib/signals.ts  (pure)      <- DailyEntry[] -> plain facts. No I/O, no React.
-  lib/types.ts                   Deterministic, total, no aggregate score.
+  lib/{types,signals,week,export,date}.ts   <- pure domain. No I/O, no React.
+        |                                      Deterministic, total, no aggregate score.
+        v
+  app/ routes (/, /review, /settings, /preview)
         |
         v
-  app/  (Server Components)    <- import data + call signals, compose the page
-        |
+  components/ (deck, review, settings, ui)   <- render + capture input; persistence
+        |                                       invisible (no toasts, no streaks)
         v
-  components/ (presentational) <- given props, render. No data fetching, no signals.
-        |
-        v
-        UI  (mobile-first, read-only in Slice 1)
+        UI (mobile-first, installable PWA)
 
-  one direction only:  data -> domain -> server -> presentational -> screen
+  one direction for facts:  store -> repository -> domain -> UI
+  writes go back only through repository invariants (immutability, append-once)
 ```
 
 ## Major components
 
 - **`lib/` — framework-free pure domain.** `lib/types.ts` is the single TypeScript contract (note: *no `Score` type, by design*). `lib/signals.ts` is the brain: `keystoneProtection`, `topPrioritySlip`, `tradeOffNamingRate`, `compoundingNeglectDays`, `plannedVsCompleted`. Every function is pure, deterministic, and total (handles empty input and missing fields). No React import, no I/O — it is portable and testable in isolation.
-- **`mock-data/` — seeded history.** Static JSON conforming to `DailyEntry[]`. It exists so the longitudinal confrontation (e.g. "keystone protected 3 of last 7 days") is visible on day one without any persistence layer. *Hard boundary:* no real, health, financial, or client data lives here (`SECURITY_AND_PRIVACY.md`).
-- **`app/` — Server Components.** The composition layer. Reads `mock-data`, calls `lib/signals`, passes computed facts down as props. Owns routing and data assembly; owns no presentation logic worth duplicating.
-- **`components/` — presentational.** Pure render given props. No data fetching, no signal computation, no persistence. This keeps the confrontation logic in one tested place and the components dumb and swappable.
+- **`mock-data/` — fictional sample history** (`history.ts`, a typed TS module). Feeds ONLY the non-persisted `/preview` route so a new user can see what a record looks like; it never enters the real ledger (ADR-0011). *Hard boundary:* no real, health, financial, or client data lives here (`SECURITY_AND_PRIVACY.md`).
+- **`app/` — routes.** `/` (interactive deck), `/review` (Weekly Confrontation), `/settings` (preferences), `/preview` (read-only sample). Server components where possible; the stateful surfaces are client components under `components/`.
+- **`components/` — presentation + capture.** `deck/`, `review/`, `settings/` client components own input capture and hand persistence to the repository; `ui/` primitives are pure render. Signal computation stays in `lib/` — components never derive facts themselves.
 
 ## Data flow (one direction)
 
-`mock-data` → `lib/signals` (pure) → `app/` server components → `components/` presentational → screen.
+`repository (localStorage)` → `lib` pure domain → `app/` routes → `components/` → screen; writes return only through repository invariants (past-day immutability, append-once reviews).
 
 Data flows down, never up. Signals are **derived at read time, never stored** — there is no place to persist or game an aggregate. *Reasoned inference:* a strictly unidirectional flow with a pure middle is the cheapest way to keep the record faithful: the only thing that can change a fact is the underlying entries.
 
@@ -50,17 +53,17 @@ Data flows down, never up. Signals are **derived at read time, never stored** �
 
 - **Pure logic via Vitest, TDD.** `lib/signals.ts` is the unit-test surface and the place where correctness actually matters (a wrong slip-streak count discredits the whole instrument). Each function's contract — empty array, undefined fields, window boundaries — is a test case. *Verified fact:* the functions are written to be total specifically so these tests are exhaustive and fast.
 - **Build + typecheck + lint as gates.** `pnpm run check` = `typecheck && test && build`. `pnpm run lint` = `eslint .`. Green-on-all is the merge bar for every PR.
-- **No jsdom yet.** *Reasoned inference:* Slice 1 is read-only Server Components with no interactive behavior, so a component-DOM harness would test the framework, not our logic. We add jsdom (or Playwright) when PR2 introduces interactivity and a localStorage repository — i.e. when there is stateful behavior worth asserting. Adding it now would be testing nothing.
+- **jsdom + Testing Library (shipped with PR #2).** Component tests opt into jsdom per-file (`@vitest-environment jsdom`); pure-logic tests stay in the fast node env. Interaction tests cover the deck (empty-first, priority cap, fail-safe recovery, end-of-day answer, orphaned leverage kind), the weekly review (close-week verdict, optional commitment, clear-removes-row), and preferences. 68 tests total.
 
-## Future extension path
+## Extension path (largely shipped)
 
-The one deliberate seam is a **Repository interface** for persistence — the single forward-looking indirection in the codebase.
+The one deliberate seam is the **`MomentumRepository` interface** (`lib/repository.ts`) — the single forward-looking indirection in the codebase.
 
-1. **Now-ish (PR2):** a `localStorage`-backed repository implementing a small interface (read/write `DailyEntry`, `WeeklyCommitment`, `Preferences`). Server components and signals are unaffected — they consume the same shapes.
-2. **Later (optional):** a sync/backend implementation drops in behind the *same* interface. No call site changes. This is why the seam earns its place rather than being premature: it is the difference between "export your ledger" working forever and a rewrite.
-3. **Export** (PR2): one-tap JSON + Markdown so the ledger survives a cleared cache. A read of the repository, serialized.
-4. **The Weekly Confrontation** (PR3, the heart): consumes `WeeklyCommitment` + the daily trace via the same one-directional flow; carry-forward closes the loop.
-5. **Preferences** (PR4): `maxPriorities`, `weekStartsOn`, `leveragePrompts` — every opinionated default surfaced as an editable preference, persisted through the repository.
+1. **Shipped (PR #2):** the `localStorage`-backed repository — empty-first, fail-safe (typed `LoadResult`, write-once corrupt backup, non-throwing save), with a past-day immutability invariant (ADR-0011).
+2. **Shipped (PR #2):** one-tap JSON + Markdown export (`lib/export.ts`) so the ledger survives a cleared cache.
+3. **Shipped (PRs #3/#4):** the Weekly Confrontation — `WeeklyReview` append-once verdicts, schema v1→v2 migration, pure week math in `lib/week.ts` (ADR-0012).
+4. **Shipped (PR #8):** preferences — every opinionated default editable at `/settings`, persisted through the repository (ADR-0015).
+5. **Remaining (optional, post-pilot):** a sync/backend implementation drops in behind the *same* interface with no call-site changes — that is why the seam earned its place.
 
 ## Anti-overengineering decisions
 
@@ -73,4 +76,4 @@ Each line below is a thing we deliberately did **not** build, and the trigger th
 - **No premature abstraction.** Tracks (training, learning, leverage, project) are optional un-scored fields, not modules. No health/training advice path exists — *tracking only, by hard boundary*. We earn structured tracks back only after proven repeated use.
 - **The repository seam is the ONLY forward-looking indirection.** It earns its place because two concrete, near-term needs — export and optional sync — both depend on persistence being swappable, and retrofitting that across read sites later is the expensive path. One justified seam; nothing else speculative.
 
-*Open question:* whether PR2's interactivity warrants Playwright over jsdom — decide when the first stateful surface lands, not before.
+*Open question:* whether a Playwright smoke of the built app earns its place post-pilot (jsdom covers component behavior today; nothing exercises the real built bundle beyond `next build`).

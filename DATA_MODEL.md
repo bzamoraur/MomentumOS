@@ -38,14 +38,31 @@ The frictionless daily input. One per day; the array of these is the objective t
 
 ## Entity: `WeeklyCommitment`
 
-The carry-forward loop — the differentiating feature. One per week.
+The forward half of the carry-forward loop. Authored when a week opens; **at most one
+per week, never required** (a mandatory weekly commitment manufactures reflection
+theater — ADR-0012).
 
 | Field | Type | Meaning / why it exists |
 |---|---|---|
 | `weekOf` | `ISODate` | Week start date. Anchors the commitment to a week and to the daily trace that grades it. |
-| `commitment` | `string` | The ONE behavioral change committed for the week. Why: exactly one keeps the loop falsifiable. |
-| `outcome?` | `'kept' \| 'missed' \| 'partial'` | Graded next week against the daily trace. `undefined` = not yet graded. |
-| `outcomeNote?` | `string` | The "why" behind the grade. Why: the root-cause reflection is the point; the grade alone is reflection theater. |
+| `commitment` | `string` | The ONE behavioral change committed for the week. Why: at most one keeps the loop falsifiable. |
+
+## Entity: `WeeklyReview`
+
+The **append-once verdict** on a completed week — kept as a *separate* entity from
+`WeeklyCommitment` so a past grade can never be silently re-edited (retroactive
+self-flattery). `closeWeek` refuses a second review for a week and refuses to grade a
+week that hasn't fully elapsed (ADR-0012; `lib/repository.ts`).
+
+| Field | Type | Meaning / why it exists |
+|---|---|---|
+| `weekOf` | `ISODate` | The week being graded. |
+| `outcome` | `'kept' \| 'missed' \| 'partial'` | The verdict — self-reported; the signals are the independent check and never substantiate it. |
+| `outcomeNote?` | `string` | The "why" behind the grade. The diagnosis is the point; the grade alone is reflection theater. |
+| `reviewedOn` | `ISODate` | When the review was recorded. |
+
+> A separate `rootCause` field was deliberately deferred — `outcomeNote` carries the
+> diagnosis (BACKLOG §2).
 
 ## Entity: `Preferences`
 
@@ -68,6 +85,7 @@ A single self-derived scalar handed to a competitive, analytical user is a Goodh
 All confrontation facts are computed on read by `lib/signals.ts`. Nothing below is a persisted field. Every function is pure, deterministic, and total (handles an empty array and missing fields), takes `DailyEntry[]` sorted ascending by date, and returns a plain fact — never a judgment, never an aggregate score.
 
 - `lastN<T>(items, n) -> T[]` — the most-recent window helper. Internal building block.
+- `isMeaningfulEntry(entry) -> boolean` — whether a day carries a real decision; keeps the deck's blank, unpersisted "today" (and stray toggles) out of the record (ADR-0014). The strip filters through it.
 - `keystoneProtection(entries, windowDays=7) -> { protected, answered, window }` — how often the keystone was protected, separating answered days from window size so unanswered ≠ failed.
 - `topPrioritySlip(entries) -> { title, days } | null` — the priority undone for the longest unbroken run; `null` unless a slip reached ≥2 consecutive days. Matches by normalized title.
 - `tradeOffNamingRate(entries, windowDays=7) -> { named, total }` — how often you actually named what you were NOT doing.
@@ -76,12 +94,23 @@ All confrontation facts are computed on read by `lib/signals.ts`. Nothing below 
 
 Why derive instead of store: stored aggregates rot when source entries change, and a stored number is one rename away from becoming a `Score`. Pure functions over the trace stay correct by construction and remain the unit-test surface (TDD).
 
-## Persistence stance
+## Persistence stance (shipped)
 
-- **Now:** fictional JSON seed data in `/mock-data`. No DB, no auth, no server. The first slice renders the Daily Command Deck and the self-record strip from seeded history, read-only.
-- **Next:** `localStorage` behind a small repository interface (e.g. `load()` / `save()` / `export()`), so a future backend is a drop-in and not a rewrite. The repository seam is the only forward-looking indirection in the project, and it earns its place via export + possible future sync.
-- **Durability:** one-tap export (JSON + Markdown), user-initiated. The ledger must survive a cleared cache — losing the record is the catastrophic quit trigger.
-- **Schema versioning (Open question):** when an enum (`LeverageKind`, `outcome`) or a default (`maxPriorities`, `weekStartsOn`) changes, persisted and exported data needs a `schemaVersion` tag plus a migration step. Not implemented in MVP; flagged here so the first localStorage write doesn't ship without it.
+- **Store:** `localStorage` behind the `MomentumRepository` interface (`lib/repository.ts`),
+  under key `momentum-os:v1`. **Empty-first** — no seed data ever enters the real ledger
+  (ADR-0011); the fictional history in `/mock-data` feeds only the non-persisted `/preview`.
+- **Fail-safe:** `deserialize` returns a typed `LoadResult` (`ok | empty | corrupt`); corrupt
+  data triggers a read-only recovery state with a **write-once backup** (`momentum-os:v1:corrupt-backup`)
+  and never a silent wipe. `save()` is non-throwing (quota/private-mode → "Not saving" badge).
+- **Schema versioning (shipped):** `SCHEMA_VERSION = 2`. Valid v1 blobs are **migrated
+  forward** (adds `reviews: []`) instead of being dropped into recovery; missing/unknown
+  versions still fail safe to corrupt-recover (ADR-0012).
+- **Immutability invariants:** `updateEntry` rejects writes to past days; `closeWeek`
+  rejects second reviews and unfinished weeks — the "un-editable record" is structural.
+- **Durability:** one-tap export (JSON + Markdown, `lib/export.ts`), user-initiated. The
+  ledger must survive a cleared cache — losing the record is the catastrophic quit trigger.
+- **Future:** a sync/backend implementation would drop in behind the same repository
+  interface. Deferred (BACKLOG §2).
 
 ## Data sensitivity
 

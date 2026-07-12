@@ -2,17 +2,23 @@
 
 > Purpose: the shipping roadmap (PR1..PR5), the deliberately-deferred parking lot (each with the principle that deferred it), and the honest open questions. Coherent with `SPEC_BRIEF.md`.
 
-## 1. Roadmap (PR1..PR5)
+## 1. Shipped roadmap (all merged — MVP complete)
 
-Source: brief §13. PR boundaries are deliberately small. The thesis (brief §1) is a *Product hypothesis*; nothing here pretends otherwise.
+The thesis (brief §1) remains a *Product hypothesis*; shipping the MVP does not validate it — the pilot does.
 
-| Branch | Objective | Key files | Risk |
-|---|---|---|---|
-| **PR1** `claude/momentum-os-setup-ak60ge` *(done — this PR)* | Repo skeleton + 13 docs + `.claude` layer + mock seed + signals engine (TDD) + Slice 1 read-only Daily Command Deck rendered from 14-day mock history. | `lib/types.ts`, `lib/signals.ts`, `lib/signals.test.ts`, `mock-data/`, `app/page.tsx`, `components/` | Low |
-| **PR2** | Interactivity + `localStorage` repository behind a small interface + one-tap export (JSON + Markdown). | `lib/repository.ts` (new), `app/page.tsx`, daily-input components | Medium — first stateful surface; client/server boundary and rehydration. |
-| **PR3** | Weekly Confrontation + commitment carry-forward (last week's ONE commitment at the top, graded kept/missed/partial + why). The heart. | `lib/weekly.ts` (new), `WeeklyCommitment` flows, signals consumed read-only | Medium — the differentiating loop; correctness of carry-forward and grading. |
-| **PR4** | Editable preferences (3-priority cap, leverage prompts, week start) surfaced as labeled preferences + onboarding cue setup (PWA/home-screen + habit-anchor copy). | `Preferences` UI, onboarding copy, PWA manifest | Low |
-| **PR5** *(optional)* | Polish: empty/return states (graceful re-entry, "minimum viable day"), a11y pass. | return-state components, a11y | Low |
+| GitHub PR | Objective | Status |
+|---|---|---|
+| **#1** `claude/momentum-os-setup-ak60ge` | Skeleton + 13 docs + `.claude` layer + signals engine (TDD) + read-only deck slice + CI. | ✅ merged |
+| **#2** `…-pr2-interactivity` | Interactive persistent deck: `lib/repository.ts` (fail-safe, empty-first), export, jsdom harness. | ✅ merged |
+| **#3** `…-pr3-weekly` | Weekly model: `WeeklyReview` entity, schema v1→v2 migration, `lib/week.ts` (ADR-0012). | ✅ merged |
+| **#4** `…-pr3b-review` | `/review` Weekly Confrontation UI + carry-forward. The heart. | ✅ merged |
+| **#5** `…-pr5a-pwa` | Installable PWA (manifest, icons, standalone) + deploy docs (ADR-0013). | ✅ merged |
+| **#6** `…-pr5b-resilience` | Minimum-viable-day + `isMeaningfulEntry` filter; re-entry banner deliberately NOT built (ADR-0014). | ✅ merged |
+| **#7** `…-backlog-phase2` | Phase 2 wishlist parked behind the pilot (§4 below). | ✅ merged |
+| **#8** `…-pr4-preferences` | `/settings` editable labeled defaults (ADR-0015) — closed US-6, completing the MVP. | ✅ merged |
+
+**Next (post-audit, small PRs):** see `docs/AUDIT-2026-07.md` §11–12 — CI/gate hardening,
+test-gap closure, operating-model hooks. **Gated on the pilot:** everything in §4.
 
 ## 2. Parking lot (deliberately deferred)
 

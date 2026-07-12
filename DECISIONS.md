@@ -236,3 +236,26 @@ labeled as a stance, not science.
 **Consequences.** The "honesty" positioning is now real, not asserted — the analyst can see
 and change the stances. Onboarding nudge (in-app) remains optional polish (PR5c).
 **Source.** Implements ADR-0010; owner directive to finish the MVP.
+
+## ADR-0016 — Post-MVP audit: docs are versioned truth; SPEC_BRIEF goes historical
+**Context.** A read-only optimization audit (Fable 5, 3 independent reviewers + verified
+external research — `docs/AUDIT-2026-07.md`) found the code and gate healthy but the docs
+materially stale: README/BACKLOG/DATA_MODEL/ARCHITECTURE described the pre-PR2 world, and
+`docs/SPEC_BRIEF.md` still claimed to be the single source of truth while contradicting
+shipped entities (no `WeeklyReview`, a `rootCause` step that was deferred).
+**Decision.**
+- **Canon order:** code > root docs (`PRD`, `DATA_MODEL`, `ARCHITECTURE`) + `DECISIONS` >
+  `docs/SPEC_BRIEF.md`, which is now explicitly **historical** (banner added) — kept
+  intact as the founding record other docs cite as "brief §N".
+- **Docs-sync rule** added to `CLAUDE.md` §10: behavior/entity/scope PRs must update the
+  affected docs and `docs/PROJECT_EXPORT.md` (the new live status snapshot) in the same PR.
+- **Security-sensitive-paths rule** added to `QUALITY_BAR.md`: diffs touching
+  `.claude/hooks/`, `.claude/settings.json`, or `.github/workflows/` get line-by-line review.
+- The audit's code-level findings (CI `permissions:` block, SHA-pinned actions,
+  `packageManager` pin, lint folded into `check`, test gaps in export/recovery/migration
+  edges, LICENSE decision) are **queued as small PRs** in `docs/AUDIT-2026-07.md` §11–12 —
+  deliberately NOT bundled into this docs-only refresh.
+**Status.** Accepted.
+**Consequences.** A new session can trust the docs again; drift is now a named review
+failure rather than an accident. The pilot remains the gate for all feature work.
+**Source.** Fable 5 optimization audit, 2026-07-12.

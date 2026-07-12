@@ -117,5 +117,10 @@ The owner reviews from a phone. Therefore:
 
 `PRD.md` (what), `ARCHITECTURE.md` (how), `DATA_MODEL.md` (shapes),
 `PRODUCT_PRINCIPLES.md` (why), `EVIDENCE_POLICY.md` (truth), `QUALITY_BAR.md` (done),
-`DECISIONS.md` (history), `BACKLOG.md` (next). When this file and a doc disagree, fix
-one of them in the same PR — do not leave them inconsistent.
+`DECISIONS.md` (history), `BACKLOG.md` (next), `docs/PROJECT_EXPORT.md` (live status).
+`docs/SPEC_BRIEF.md` is the founding brief — **historical**; when it disagrees with the
+root docs or the code, the root docs and code win. When this file and a doc disagree,
+fix one of them in the same PR — do not leave them inconsistent.
+
+**Docs-sync rule:** any PR that changes behavior, entities, or scope must update the
+affected root docs and `docs/PROJECT_EXPORT.md` in the same PR. Stale docs are bugs.

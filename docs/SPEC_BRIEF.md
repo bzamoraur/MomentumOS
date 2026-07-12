@@ -1,8 +1,12 @@
-# Momentum OS — Canonical Spec Brief (v2, post-critique)
+# Momentum OS — Founding Spec Brief (v2, post-critique) — HISTORICAL
 
-> This is the single source of truth. All repo docs must be coherent with this.
-> It is the synthesis of a 4-lens adversarial critique panel + an evidence audit.
-> Voice: senior, specific, non-complacent, honest. No hype. Label every claim.
+> **Status: historical record, frozen pre-build.** This was the single source of truth
+> for the initial build; the shipped product has since evolved past it (notably: the
+> `WeeklyReview` append-once entity and schema v2 — ADR-0012; the `rootCause` field
+> deferral; the re-entry-banner cut — ADR-0014). **The current sources of truth are the
+> root docs (`PRD.md`, `DATA_MODEL.md`, `ARCHITECTURE.md`) + `DECISIONS.md` + the code.**
+> When this brief and those disagree, they win. Kept intact because it records the
+> 4-lens critique synthesis and the founding reasoning; other docs cite it as "brief §N".
 
 ## 0. One-line definition
 Momentum OS is a **weekly decision-accountability instrument with a deliberately

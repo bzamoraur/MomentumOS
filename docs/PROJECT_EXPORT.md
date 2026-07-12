@@ -1,0 +1,94 @@
+# PROJECT_EXPORT — live status snapshot
+
+> Purpose: the one file a new session (human or agent) reads to know exactly where the
+> project stands. Update it in any PR that changes behavior, entities, or scope
+> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (post-audit refresh).
+
+## What this is
+
+Momentum OS — a **weekly decision-accountability instrument with a frictionless daily
+input**. Differentiator: **longitudinal self-confrontation** with your own un-editable
+record. Not a habit tracker, not a score, not AI-authored insight. Local-first Next.js 15
+PWA; no backend, no auth, no analytics. First user: the owner.
+
+## Current state: MVP COMPLETE — pilot pending
+
+| Milestone | Status |
+|---|---|
+| GitHub PRs #1–#8 (skeleton → preferences) | ✅ all merged to `main` |
+| Quality gate (typecheck + 68 tests + build + lint) | ✅ green on `main` |
+| Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live, owner-verified on device |
+| Read-only optimization audit (`docs/AUDIT-2026-07.md`) | ✅ done — small hardening PRs queued |
+| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏳ **next milestone — owner action** |
+| Phase 2 wishlist | 🚧 parked behind pilot (`BACKLOG.md` §4) |
+
+## Shipped surface (what a user can do today)
+
+- `/` — interactive Daily Command Deck: keystone, explicit trade-off, ≤cap priorities,
+  optional leverage/compounding/energy/note, end-of-day keystone-protected binary,
+  self-record strip (facts, no score), minimum-viable-day note, JSON/Markdown export.
+- `/review` — Weekly Confrontation: close the oldest unreviewed elapsed week with an
+  append-once verdict + why; optional at-most-one commitment (carry-forward supported).
+- `/settings` — editable labeled defaults: priority cap (1–5), week start, leverage prompts.
+- `/preview` — clearly-labeled, non-persisted sample week.
+- Persistence: `localStorage` (`momentum-os:v1`), schema v2 with v1→v2 migration,
+  fail-safe corrupt-recovery (write-once backup, never silent wipe), past-day immutability,
+  empty-first (no seeded fiction).
+
+## Architecture at a glance
+
+`localStorage → lib/repository (fail-safe seam) → lib/{types,signals,week,export,date}
+(pure, TDD) → app/ routes → components/`. 68 tests (node env for pure logic, per-file
+jsdom for interaction). CI runs the full gate on every PR; Vercel builds previews per PR
+and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
+
+## Decision record (ADR index — full text in `DECISIONS.md`)
+
+| ADR | Decision |
+|---|---|
+| 0001 | Stack: Next 15.5 + TS strict + Tailwind v4 + Vitest; shadcn idiom, no CLI |
+| 0002 | **No momentum score** (Goodhart/surrogation — the founding cut) |
+| 0003 | One core loop + thin daily input, not six modules |
+| 0004 | Differentiator = longitudinal self-confrontation (not tone, not AI) |
+| 0005 | Health/training = tracking only, never advice (hard boundary) |
+| 0006 | Local-first; repository seam is the only forward-looking indirection |
+| 0007 | Slice 1 read-only from seed (superseded by 0011's empty-first for the real store) |
+| 0008 | Superpowers plugin deferred; disciplines baked into `.claude/` instead |
+| 0009 | Thesis is a hypothesis with pre-registered success/kill criteria |
+| 0010 | Every opinionated default is an editable, labeled preference |
+| 0011 | Persistence: empty-first, fail-safe recovery, invisible autosave |
+| 0012 | WeeklyReview append-once entity; schema v1→v2 migration; optional commitment |
+| 0013 | Installable PWA as the designed retrieval cue |
+| 0014 | Graceful re-entry = silence + the strip; re-entry banner deliberately NOT built |
+| 0015 | Preferences UI; week-start future-only; cap non-destructive |
+| 0016 | Audit outcome: docs-sync rule, SPEC_BRIEF historical, hardening PRs queued |
+
+## Decisions PENDING (owner)
+
+1. **Start date for the 7-day pilot** — everything else is gated on it.
+2. **LICENSE** — none exists (all-rights-reserved by default). Choose: keep private/no
+   license, or add MIT/other. (Audit finding, info-level.)
+3. **Repo settings (GitHub UI, owner-only):** enable Dependabot alerts + secret-scanning
+   push protection (Settings → Code security). Zero-code, recommended.
+4. **Auto-merge policy** — allow auto-merge on green CI for docs-only PRs, or keep
+   manual-merge-everything.
+5. **Preferences-validation semantics** (from audit): a stored blob with structurally
+   valid but field-invalid `preferences` currently loads as `ok`; decide corrupt-recover
+   vs default-fill before the test-gap PR pins it.
+6. **Post-pilot:** which Phase 2 item (if any) earns an ADR — see `BACKLOG.md` §4.
+
+## Queued work (agent-side, small PRs — full detail in `docs/AUDIT-2026-07.md` §11–12)
+
+1. **CI/gate hardening:** `permissions: contents: read`, SHA-pin actions, job timeout +
+   concurrency-cancel, `packageManager` field, fold lint into `pnpm run check`.
+2. **Test-gap closure:** export-buttons test (recovery escape hatch!), weekly-review
+   recovery tests, migration edge tests (future schemaVersion, invalid preferences).
+3. **Operating-model:** PreToolUse guard hook for dangerous commands; Dependabot config.
+4. **Optional:** CSP headers; automated a11y smoke; LICENSE file (needs decision #2).
+
+## Key metrics (verified 2026-07-12)
+
+- Tests: **68/68 green** · Gate: green · Open PRs: 0 · Open TODO/FIXME in code: 0
+- Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI)
+- First Load JS: ~102–120 kB per route; all routes static/client-local
+- Docs: 13 root + 5 in `docs/` — refreshed and coherent as of this snapshot

@@ -4,6 +4,8 @@
 > project stands. Update it in any PR that changes behavior, entities, or scope
 > (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (pilot-feedback
 > reprioritization — see §Decisions and §Queued work).
+> A dated, portfolio-facing audit lives at root [`PROJECT_EXPORT.md`](../PROJECT_EXPORT.md)
+> (control-center format, 2026-07-12); this file is the live one when they disagree.
 
 ## What this is
 

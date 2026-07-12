@@ -16,9 +16,14 @@ The thesis (brief §1) remains a *Product hypothesis*; shipping the MVP does not
 | **#6** `…-pr5b-resilience` | Minimum-viable-day + `isMeaningfulEntry` filter; re-entry banner deliberately NOT built (ADR-0014). | ✅ merged |
 | **#7** `…-backlog-phase2` | Phase 2 wishlist parked behind the pilot (§4 below). | ✅ merged |
 | **#8** `…-pr4-preferences` | `/settings` editable labeled defaults (ADR-0015) — closed US-6, completing the MVP. | ✅ merged |
+| **#9** `…-audit-refresh` | Docs refresh + optimization audit + pilot guide + live status export (ADR-0016). | ✅ merged |
+| **#10** `…-audit-pr-plan` | Pilot-feedback pt.1: persistent-storage request, autosave trust signal, home-screen hint (ADR-0017). | ✅ merged |
+| **#11** `…-audit-pr-plan` | Pilot-feedback pt.2: `/record` — your own past days verbatim + weekly verdicts, read-only (ADR-0018). | ⏳ open |
 
-**Next (post-audit, small PRs):** see `docs/AUDIT-2026-07.md` §11–12 — CI/gate hardening,
-test-gap closure, operating-model hooks. **Gated on the pilot:** everything in §4.
+**Next (small PRs, in order):** ① restart the 7-day pilot (owner — the real milestone);
+② CI/gate hardening + postcss lockfile bump (`docs/AUDIT-2026-07.md` §11–12); ③ test-gap
+closure (preferences validation → default-fill); ④ PreToolUse guard hook + Dependabot
+config; ⑤ LICENSE (MIT). **Gated on pilot evidence:** everything in §4.
 
 ## 2. Parking lot (deliberately deferred)
 

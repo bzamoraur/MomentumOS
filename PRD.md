@@ -31,6 +31,9 @@ generalizes.
 - **Self-record strip**: facts derived from the user's own history (keystone protection,
   longest priority slip, trade-off naming rate, compounding neglect, planned-vs-completed).
   No aggregate score.
+- **Record view** (`/record`): a read-only, in-app ledger of your own past days shown
+  *verbatim* and immutable, plus your once-only weekly verdicts — the differentiator made
+  visible (not just derived facts or an export file). No score, no charts (ADR-0018).
 - **Weekly Confrontation**: last week's single commitment carried forward and closed with
   an append-once kept/missed/partial verdict + why (`outcomeNote` carries the diagnosis;
   a separate root-cause field was deferred, ADR-0012); then AT MOST one new commitment —
@@ -69,6 +72,9 @@ leverage instead of reacting.*
   over empty/partial history.
 - AC4 (slice 1, met): values render correctly from seed data (verified: "3 of 6", "5 days
   running", "5 of 7", "7 of 14", "none in 5 days").
+- AC5 (added post-pilot): the user can read back their own past entries *verbatim* in-app via
+  the Record view (`/record`), not only as derived facts or an export file; entries are
+  immutable and today is excluded until it elapses (ADR-0018).
 
 **US-3 — Close last week's loop (the heart).**
 *I want last week's commitment shown back with a kept/missed verdict, so the review changes

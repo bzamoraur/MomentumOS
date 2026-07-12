@@ -17,11 +17,11 @@ PWA; no backend, no auth, no analytics. First user: the owner.
 | Milestone | Status |
 |---|---|
 | GitHub PRs #1–#8 (skeleton → preferences) | ✅ all merged to `main` |
-| Quality gate (typecheck + 82 tests + build + lint) | ✅ green (68 on `main`; 82 with this PR) |
+| Quality gate (typecheck + 89 tests + build + lint) | ✅ green (82 on `main`; 89 with this PR) |
 | Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live, owner-verified on device |
 | Read-only optimization audit (`docs/AUDIT-2026-07.md`) | ✅ done — small hardening PRs queued |
-| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏸️ **started 2026-07-05, paused** — feedback ① exposed a core-visibility gap (below); restart after the record-gap PRs land |
-| Record-gap fixes (pilot feedback ①): durable/trusted persistence + in-app Record view | 🔨 **in progress** — 2 small PRs (ADR-0017 + Record-view ADR) |
+| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏸️ **started 2026-07-05, paused** — feedback ① exposed a core-visibility gap; **restart once the Record view (this PR) merges** |
+| Record-gap fixes (pilot feedback ①): durable/trusted persistence + in-app Record view | ✅ persistence merged (PR #10, ADR-0017); 🔨 Record view = this PR (ADR-0018) |
 | Phase 2 wishlist | 🚧 parked behind a *valid* pilot (`BACKLOG.md` §4) |
 
 ## Shipped surface (what a user can do today)
@@ -31,6 +31,9 @@ PWA; no backend, no auth, no analytics. First user: the owner.
   self-record strip (facts, no score), minimum-viable-day note, JSON/Markdown export.
 - `/review` — Weekly Confrontation: close the oldest unreviewed elapsed week with an
   append-once verdict + why; optional at-most-one commitment (carry-forward supported).
+- `/record` — **Your record**: read-only, in-app view of your own past days rendered
+  verbatim (newest-first, immutable, no score) plus your once-only weekly verdicts; the
+  differentiator made visible. Empty-first; fails safe into recovery (ADR-0018).
 - `/settings` — editable labeled defaults: priority cap (1–5), week start, leverage prompts.
 - `/preview` — clearly-labeled, non-persisted sample week.
 - Persistence: `localStorage` (`momentum-os:v1`), schema v2 with v1→v2 migration,
@@ -44,7 +47,7 @@ PWA; no backend, no auth, no analytics. First user: the owner.
 ## Architecture at a glance
 
 `localStorage → lib/repository (fail-safe seam) → lib/{types,signals,week,export,date}
-(pure, TDD) → app/ routes → components/`. 82 tests (node env for pure logic, per-file
+(pure, TDD) → app/ routes → components/`. 89 tests (node env for pure logic, per-file
 jsdom for interaction). CI runs the full gate on every PR; Vercel builds previews per PR
 and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 
@@ -69,19 +72,19 @@ and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 | 0015 | Preferences UI; week-start future-only; cap non-destructive |
 | 0016 | Audit outcome: docs-sync rule, SPEC_BRIEF historical, hardening PRs queued |
 | 0017 | Durable/trusted persistence (pilot-feedback pt.1): request persistent storage, "saves automatically" signal, home-screen hint |
+| 0018 | In-app Record view (pilot-feedback pt.2): read-only `/record` — own past days verbatim + weekly verdicts; no score |
 
 ## Decisions PENDING (owner)
 
-> Pilot feedback ① drives this PR (durable/trusted persistence) and the next (in-app Record
-> view). The owner also answered decisions #2–#6 this session; each is **recorded in the PR
-> that implements it** (not here), to keep this persistence PR to one reviewable concern.
+> Pilot feedback ① drove two PRs: durable/trusted persistence (PR #10, ADR-0017, merged) and
+> this in-app Record view (ADR-0018). The owner also answered decisions #2–#6 this session;
+> each is **recorded in the PR that implements it** (not here), to keep each PR to one concern.
 
 1. **Pilot** — started 2026-07-05; feedback: *not satisfied — "each day it's like starting
    from scratch; give more value / tracking."* Diagnosis (this session): no data-loss bug,
-   but the differentiator (seeing your own record) is unshipped in-app, autosave is invisible,
-   and the ledger was undefended against eviction. **Reprioritized:** ship the record-gap
-   fixes (ADR-0017 here, then the in-app Record view) before resuming CI/gate hardening, and
-   **restart the pilot** once the Record view lands.
+   but the differentiator (seeing your own record) was unshipped in-app, autosave was invisible,
+   and the ledger was undefended against eviction. **Reprioritized and shipped** the record-gap
+   fixes ahead of CI/gate hardening; **restart the pilot** once this Record-view PR merges.
 2. **LICENSE** — recorded/added in the dedicated LICENSE PR.
 3. **Repo security settings** (Dependabot alerts + secret-scanning push protection) — owner
    GitHub-UI action; Dependabot config ships in the guard-hook PR.
@@ -95,11 +98,11 @@ and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 **Record-gap PRs first (pilot feedback ①) — the differentiator must be visible and the
 ledger safe before a valid pilot:**
 
-1. **Durable/trusted persistence (ADR-0017, this PR):** request persistent storage,
-   "saves automatically" signal, home-screen hint. ⏳ in review.
-2. **In-app Record view:** read-only route rendering the owner's own past days verbatim
-   (reuse `DailyDeck`), immutable, no score, empty-first; also surfaces past weekly verdicts.
-   Needs its own ADR.
+1. **Durable/trusted persistence (ADR-0017):** request persistent storage, "saves
+   automatically" signal, home-screen hint. ✅ merged (PR #10).
+2. **In-app Record view (ADR-0018, this PR):** read-only `/record` rendering the owner's own
+   past days verbatim (reuse `DailyDeck`), immutable, no score, empty-first; surfaces past
+   weekly verdicts. ⏳ in review.
 
 **Then the audit hardening PRs (`docs/AUDIT-2026-07.md` §11–12), unchanged in substance:**
 
@@ -114,7 +117,7 @@ ledger safe before a valid pilot:**
 
 ## Key metrics (verified 2026-07-12)
 
-- Tests: **82/82 green** · Gate: green · Open PRs: 1 (durable-persistence, this) · Open TODO/FIXME in code: 0
+- Tests: **89/89 green** · Gate: green · Open PRs: 1 (record-view, this) · Open TODO/FIXME in code: 0
 - Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI) — no new deps
-- First Load JS: ~102–121 kB per route; all routes static/client-local
+- First Load JS: ~102–121 kB per route; all routes static/client-local (now incl. `/record`)
 - Docs: 13 root + 5 in `docs/` — refreshed and coherent as of this snapshot

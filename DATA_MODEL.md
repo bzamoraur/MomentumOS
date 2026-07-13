@@ -103,8 +103,13 @@ Why derive instead of store: stored aggregates rot when source entries change, a
   data triggers a read-only recovery state with a **write-once backup** (`momentum-os:v1:corrupt-backup`)
   and never a silent wipe. `save()` is non-throwing (quota/private-mode → "Not saving" badge).
 - **Schema versioning (shipped):** `SCHEMA_VERSION = 2`. Valid v1 blobs are **migrated
-  forward** (adds `reviews: []`) instead of being dropped into recovery; missing/unknown
-  versions still fail safe to corrupt-recover (ADR-0012).
+  forward** (adds `reviews: []`) instead of being dropped into recovery; missing, unknown,
+  and **future** versions all fail safe to corrupt-recover (ADR-0012, ADR-0019).
+- **Load validation is asymmetric by data class (ADR-0019):** a structurally invalid
+  **entry** (non-object; non-string `date`/`keystone`/`notDoing`; non-array `priorities`)
+  → corrupt-recover, never a silent drop or repair — the ledger is sacred. Field-invalid
+  **preferences** → `normalizePreferences` default-fills only the bad fields and the load
+  stays `ok` — the labeled stances are disposable and must never hold the entries hostage.
 - **Immutability invariants:** `updateEntry` rejects writes to past days; `closeWeek`
   rejects second reviews and unfinished weeks — the "un-editable record" is structural.
 - **Durability:** one-tap export (JSON + Markdown, `lib/export.ts`), user-initiated. The

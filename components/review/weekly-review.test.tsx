@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { WeeklyReview } from "./weekly-review";
-import { emptyState, serialize, STORAGE_KEY } from "@/lib/repository";
+import { emptyState, serialize, STORAGE_KEY, BACKUP_KEY } from "@/lib/repository";
 import { toISODate, addDays } from "@/lib/date";
 import { startOfWeek } from "@/lib/week";
 
@@ -86,6 +86,33 @@ describe("WeeklyReview", () => {
     await user.clear(input);
     await waitFor(() => {
       expect(readState().commitments).toHaveLength(0);
+    });
+  });
+
+  // The recovery path is the tested deck path's UNTESTED TWIN (audit §10): a
+  // `!recovery` guard regression here would write over at-risk data.
+  describe("recovery mode (corrupt store)", () => {
+    it("renders read-only recovery and never touches the corrupt blob", async () => {
+      window.localStorage.setItem(STORAGE_KEY, "{corrupt-review");
+      render(<WeeklyReview />);
+
+      expect(await screen.findByText("Recovery mode")).toBeInTheDocument();
+      // No verdict or commitment affordances — read-only.
+      expect(screen.queryByRole("button", { name: "Close the week" })).toBeNull();
+      expect(
+        screen.queryByPlaceholderText("One behavioral change (optional)"),
+      ).toBeNull();
+      // The at-risk blob is untouched and archived write-once.
+      expect(window.localStorage.getItem(STORAGE_KEY)).toBe("{corrupt-review");
+      expect(window.localStorage.getItem(BACKUP_KEY)).toBe("{corrupt-review");
+    });
+
+    it("offers the raw-backup export as the only escape hatch", async () => {
+      window.localStorage.setItem(STORAGE_KEY, "{corrupt-review");
+      render(<WeeklyReview />);
+
+      expect(await screen.findByRole("button", { name: "Export backup" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Export JSON" })).toBeNull();
     });
   });
 });

@@ -21,9 +21,9 @@ The thesis (brief §1) remains a *Product hypothesis*; shipping the MVP does not
 | **#11** `…-audit-pr-plan` | Pilot-feedback pt.2: `/record` — your own past days verbatim + weekly verdicts, read-only (ADR-0018) + portfolio audit docs. | ✅ merged |
 
 **Next (small PRs, in order):** ① restart the 7-day pilot (owner — the real milestone);
-② CI/gate hardening + postcss override — in review; ③ test-gap closure (preferences
-validation → default-fill); ④ PreToolUse guard hook + Dependabot config; ⑤ LICENSE (MIT).
-**Gated on pilot evidence:** everything in §4.
+② CI/gate hardening + postcss override — ✅ merged (#12); ③ test-gap closure
+(validation semantics pinned, ADR-0019) — in review; ④ PreToolUse guard hook + Dependabot
+config; ⑤ LICENSE (MIT). **Gated on pilot evidence:** everything in §4.
 
 ## 2. Parking lot (deliberately deferred)
 

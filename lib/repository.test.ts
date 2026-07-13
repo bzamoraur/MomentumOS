@@ -2,9 +2,11 @@ import { describe, it, expect } from "vitest";
 import type { DailyEntry } from "./types";
 import {
   SCHEMA_VERSION,
+  DEFAULT_PREFERENCES,
   emptyState,
   serialize,
   deserialize,
+  normalizePreferences,
   updateEntry,
   entriesAscending,
   setCommitment,
@@ -65,6 +67,118 @@ describe("serialize / deserialize", () => {
       JSON.stringify({ schemaVersion: 0, entries: {}, commitments: [], preferences: {} }),
     );
     expect(r.status).toBe("corrupt");
+  });
+
+  it("treats a FUTURE schemaVersion as corrupt-recover, preserving the raw blob", () => {
+    const future = JSON.stringify({
+      schemaVersion: SCHEMA_VERSION + 1,
+      entries: {},
+      commitments: [],
+      reviews: [],
+      preferences: DEFAULT_PREFERENCES,
+    });
+    const r = deserialize(future);
+    expect(r.status).toBe("corrupt");
+    if (r.status === "corrupt") expect(r.raw).toBe(future);
+  });
+});
+
+describe("entry-shape validation (ADR-0019: the ledger is sacred)", () => {
+  function v2With(entries: unknown) {
+    return JSON.stringify({
+      schemaVersion: 2,
+      entries,
+      commitments: [],
+      reviews: [],
+      preferences: DEFAULT_PREFERENCES,
+    });
+  }
+
+  it("treats a non-object entry value as corrupt-recover, never a silent drop", () => {
+    const r = deserialize(v2With({ "2026-06-26": "not-an-entry" }));
+    expect(r.status).toBe("corrupt");
+  });
+
+  it("treats an entry missing its hard-required fields as corrupt-recover", () => {
+    expect(deserialize(v2With({ "2026-06-26": { date: "2026-06-26" } })).status).toBe(
+      "corrupt",
+    );
+    expect(
+      deserialize(
+        v2With({ "2026-06-26": { date: 42, keystone: "K", notDoing: "", priorities: [] } }),
+      ).status,
+    ).toBe("corrupt");
+    expect(
+      deserialize(
+        v2With({
+          "2026-06-26": { date: "2026-06-26", keystone: "K", notDoing: "", priorities: "x" },
+        }),
+      ).status,
+    ).toBe("corrupt");
+  });
+
+  it("accepts a minimal well-shaped entry (optional fields absent)", () => {
+    const r = deserialize(
+      v2With({ "2026-06-26": { date: "2026-06-26", keystone: "", notDoing: "", priorities: [] } }),
+    );
+    expect(r.status).toBe("ok");
+  });
+});
+
+describe("preferences validation (ADR-0019 / decision ⑤: default-fill, load ok)", () => {
+  function v2WithPrefs(preferences: unknown) {
+    return JSON.stringify({
+      schemaVersion: 2,
+      entries: { "2026-06-26": entry("2026-06-26", { keystone: "Keep me" }) },
+      commitments: [],
+      reviews: [],
+      preferences,
+    });
+  }
+
+  it("loads ok and default-fills field-invalid preferences; entries are untouched", () => {
+    const r = deserialize(
+      v2WithPrefs({ maxPriorities: 99, weekStartsOn: "friday", leveragePrompts: "all" }),
+    );
+    expect(r.status).toBe("ok");
+    expect(r.state.preferences).toEqual(DEFAULT_PREFERENCES);
+    expect(r.state.entries["2026-06-26"].keystone).toBe("Keep me");
+  });
+
+  it("keeps valid fields while default-filling only the invalid ones", () => {
+    const r = deserialize(
+      v2WithPrefs({ maxPriorities: 5, weekStartsOn: "someday", leveragePrompts: [] }),
+    );
+    expect(r.status).toBe("ok");
+    expect(r.state.preferences.maxPriorities).toBe(5); // valid — kept
+    expect(r.state.preferences.weekStartsOn).toBe("monday"); // invalid — defaulted
+    expect(r.state.preferences.leveragePrompts).toEqual([]); // empty array is a valid choice
+  });
+
+  it("normalizePreferences is total and drops unknown leverage kinds in canonical order", () => {
+    expect(normalizePreferences(null)).toEqual(DEFAULT_PREFERENCES);
+    expect(normalizePreferences(undefined)).toEqual(DEFAULT_PREFERENCES);
+    expect(normalizePreferences("garbage")).toEqual(DEFAULT_PREFERENCES);
+    expect(normalizePreferences({ maxPriorities: 2.5 }).maxPriorities).toBe(3);
+    expect(normalizePreferences({ maxPriorities: 1 }).maxPriorities).toBe(1); // lower bound is valid
+    expect(
+      normalizePreferences({
+        leveragePrompts: ["reusable_ip", "made_up_kind", "irreversible_decision"],
+      }).leveragePrompts,
+    ).toEqual(["irreversible_decision", "reusable_ip"]);
+  });
+
+  it("normalizes preferences on the v1 migration path too", () => {
+    const v1 = JSON.stringify({
+      schemaVersion: 1,
+      entries: {},
+      commitments: [],
+      preferences: { maxPriorities: 0, weekStartsOn: "monday", leveragePrompts: [] },
+    });
+    const r = deserialize(v1);
+    expect(r.status).toBe("ok");
+    expect(r.state.preferences.maxPriorities).toBe(3); // invalid 0 — defaulted
+    expect(r.state.preferences.weekStartsOn).toBe("monday"); // valid — kept
   });
 });
 

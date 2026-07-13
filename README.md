@@ -85,7 +85,7 @@ live only in that browser's `localStorage`; use **Export** for a portable copy.
 | `mock-data/`   | Fictional seed history (TS module) feeding the `/preview` sample only. |
 | `tests/`       | Vitest setup + toolchain smoke test; interaction tests live beside components. |
 | `docs/`        | Supplementary: the canonical brief and the critique log.             |
-| `.claude/`     | Agent optimization layer (CLAUDE.md, subagents, skills, hook).       |
+| `.claude/`     | Agent optimization layer (CLAUDE.md, subagents, skills, SessionStart hook).       |
 
 ## Docs index
 

@@ -357,3 +357,26 @@ optional entry fields (leverage kinds, energy range) is deliberately NOT done �
 tolerates them and rejecting would corrupt-recover over data the user can still read.
 **Source.** Owner delegation (decision ⑤, 2026-07-12); audit §10; `product-critic` framing
 of the ledger-vs-stances distinction (ADR-0017/0018 context).
+
+## ADR-0020 — Operating-model: Dependabot adopted; PreToolUse guard hook declined
+**Context.** Audit §6/§9 proposed two operating-model backstops: a `.github/dependabot.yml`
+dependency/CVE watch, and a PreToolUse Bash guard hook that blocks dangerous commands
+(`rm -rf /`, `curl|bash`, force-push/`reset --hard` on `main`).
+**Decision.**
+- **Adopt Dependabot** (`.github/dependabot.yml`, npm + github-actions, weekly, PR-limit 5).
+  Advisory PRs only — each must pass the existing CI gate; **nothing auto-merges**. High
+  value, zero friction, native tooling.
+- **Decline the guard hook (owner decision, 2026-07-13).** A working guard was built and
+  reviewed (command-position matching, fail-open, a 19-case self-test) — but declined on the
+  product's own "every feature earns its place" rule. Marginal safety is low for a **solo
+  owner who reviews every command**, and the cost is real: a security-sensitive auto-executed
+  file to maintain, plus false-positive friction (a coarse text guard also refuses commands
+  that merely *quote* a dangerous pattern — e.g. a commit message documenting the guard). The
+  determinism-over-discipline argument (audit §6) is noted; it did not clear the benefit>cost
+  bar here. Revisit only if a non-solo workflow or an actual near-miss ever changes the math.
+**Status.** Accepted. Dependabot is trivially reversible (delete the yml).
+**Consequences.** `.github/` gains an auto-executed surface (Dependabot config) — reviewed
+per the QUALITY_BAR security-sensitive-paths rule (ADR-0016). The `.claude/` operating model
+stays as-is: one SessionStart hook, model discipline for command safety (`CLAUDE.md`).
+**Source.** Audit §6 (hooks), §9 (automation map); owner decision to decline the guard on
+scope-discipline grounds; QUALITY_BAR security-sensitive-paths rule.

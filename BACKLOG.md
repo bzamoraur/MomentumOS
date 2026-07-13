@@ -19,11 +19,12 @@ The thesis (brief §1) remains a *Product hypothesis*; shipping the MVP does not
 | **#9** `…-audit-refresh` | Docs refresh + optimization audit + pilot guide + live status export (ADR-0016). | ✅ merged |
 | **#10** `…-audit-pr-plan` | Pilot-feedback pt.1: persistent-storage request, autosave trust signal, home-screen hint (ADR-0017). | ✅ merged |
 | **#11** `…-audit-pr-plan` | Pilot-feedback pt.2: `/record` — your own past days verbatim + weekly verdicts, read-only (ADR-0018) + portfolio audit docs. | ✅ merged |
+| **#12** `…-audit-pr-plan` | CI/gate hardening: least-privilege token, SHA-pinned actions, lint-in-`check`, postcss override (Dependabot alert #1). | ✅ merged |
+| **#13** `…-audit-pr-plan` | Test-gap closure: recovery escape hatch + migration edges; validation semantics pinned (ADR-0019, decision ⑤). | ✅ merged |
 
 **Next (small PRs, in order):** ① restart the 7-day pilot (owner — the real milestone);
-② CI/gate hardening + postcss override — ✅ merged (#12); ③ test-gap closure
-(validation semantics pinned, ADR-0019) — in review; ④ PreToolUse guard hook + Dependabot
-config; ⑤ LICENSE (MIT). **Gated on pilot evidence:** everything in §4.
+② Dependabot config (ADR-0020; guard hook declined) — in review; ③ LICENSE (MIT) —
+last queued. **Gated on pilot evidence:** everything in §4.
 
 ## 2. Parking lot (deliberately deferred)
 

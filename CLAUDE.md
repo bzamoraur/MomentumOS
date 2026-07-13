@@ -78,8 +78,8 @@ The owner reviews from a phone. Therefore:
 
 ## 6. Testing & the quality gate
 
-- The gate before any commit: `pnpm run check` (typecheck + test + build) **and**
-  `pnpm run lint`, all green. Never commit red.
+- The gate before any commit: `pnpm run check` (typecheck + lint + test + build),
+  all green. Never commit red.
 - TDD the domain logic. Every function in `lib/signals.ts` has tests covering empty
   input, partial fields, and the boundary it claims. Components stay thin so they
   need little testing until interactivity lands.

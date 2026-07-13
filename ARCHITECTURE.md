@@ -52,8 +52,8 @@ Data flows down, never up. Signals are **derived at read time, never stored** �
 ## Testing approach
 
 - **Pure logic via Vitest, TDD.** `lib/signals.ts` is the unit-test surface and the place where correctness actually matters (a wrong slip-streak count discredits the whole instrument). Each function's contract — empty array, undefined fields, window boundaries — is a test case. *Verified fact:* the functions are written to be total specifically so these tests are exhaustive and fast.
-- **Build + typecheck + lint as gates.** `pnpm run check` = `typecheck && test && build`. `pnpm run lint` = `eslint .`. Green-on-all is the merge bar for every PR.
-- **jsdom + Testing Library (shipped with PR #2).** Component tests opt into jsdom per-file (`@vitest-environment jsdom`); pure-logic tests stay in the fast node env. Interaction tests cover the deck (empty-first, priority cap, fail-safe recovery, end-of-day answer, orphaned leverage kind), the weekly review (close-week verdict, optional commitment, clear-removes-row), and preferences. 68 tests total.
+- **Build + typecheck + lint as gates.** `pnpm run check` = `typecheck && lint && test && build` — one command, green-on-all is the merge bar for every PR.
+- **jsdom + Testing Library (shipped with PR #2).** Component tests opt into jsdom per-file (`@vitest-environment jsdom`); pure-logic tests stay in the fast node env. Interaction tests cover the deck (empty-first, priority cap, fail-safe recovery, end-of-day answer, orphaned leverage kind), the weekly review (close-week verdict, optional commitment, clear-removes-row), preferences, and the record ledger. 89 tests total.
 
 ## Extension path (largely shipped)
 

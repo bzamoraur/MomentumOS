@@ -29,8 +29,7 @@ A disciplined path from idea to a draft PR the owner can approve from a phone.
 - No score. No health advice. Every opinionated default is a labeled, editable preference.
 
 ## 4. Verify the gate (never skip)
-- `pnpm run typecheck && pnpm run test && pnpm run build` (i.e. `pnpm run check`) green.
-- `pnpm run lint` green.
+- `pnpm run check` (typecheck + lint + test + build) green.
 - If the change renders UI you cannot see, verify the prerendered HTML
   (`.next/server/app/index.html`) contains the expected content/values.
 - Run the `code-reviewer` subagent on the diff.

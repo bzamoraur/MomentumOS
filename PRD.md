@@ -120,8 +120,8 @@ close last week (verdict + why, once-only) → read that week's facts → option
 one commitment → export any time.
 
 ## 7. Quality bar & Definition of Done
-See `QUALITY_BAR.md`. A change is DONE when: it serves the thesis; `pnpm run check` and
-`pnpm run lint` are green; pure logic is TDD'd and total; the diff is one reviewable
+See `QUALITY_BAR.md`. A change is DONE when: it serves the thesis; `pnpm run check`
+(typecheck + lint + test + build) is green; pure logic is TDD'd and total; the diff is one reviewable
 concern; docs/ADRs are updated; no score, no health advice, no unlabeled opinionated
 default slipped in; and a draft PR documents what it does and does NOT do.
 

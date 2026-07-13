@@ -27,8 +27,8 @@ recovery, autosave with a visible trust signal); the Weekly Confrontation at `/r
 `/record`** (past days verbatim + weekly verdicts, read-only — ADR-0018); one-tap
 JSON/Markdown export; editable preferences at `/settings`; installable PWA with
 persistent-storage request (ADR-0017); the minimum-viable-day path.
-Gate verified green: typecheck + 89 tests + build + lint (label: Verified fact — run
-`pnpm run check && pnpm run lint` to reproduce). A read-only seeded sample lives at
+Gate verified green: typecheck + lint + 89 tests + build (label: Verified fact — run
+`pnpm run check` to reproduce). A read-only seeded sample lives at
 `/preview`; the real ledger starts empty. The first pilot week (2026-07-05) was voided
 by feedback — data felt lost because the record wasn't visible in-app; ADR-0017/0018
 are the response. **Next step is still not more features** — it is restarting the
@@ -52,7 +52,7 @@ Requires **Node 22+** and **pnpm**.
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000
-pnpm run check    # typecheck + test + build (the gate)
+pnpm run check    # typecheck + lint + test + build (the gate)
 ```
 
 `pnpm run check` is the single command that must stay green. Individual scripts:

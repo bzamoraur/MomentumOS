@@ -6,7 +6,7 @@
 
 A change is done when ALL hold:
 
-- The quality gate (`pnpm run check`) and `pnpm run lint` are green locally.
+- The quality gate (`pnpm run check`, which includes lint) is green locally.
 - New or changed pure domain logic in `lib/` has tests written first (TDD) and passing.
 - The diff carries exactly one reviewable concern (see Diff discipline).
 - UI strings and docs respect EVIDENCE_POLICY: no unlabeled non-trivial claims, no invented benchmarks.
@@ -20,10 +20,10 @@ A change is done when ALL hold:
 The single command, defined in `package.json`:
 
 ```
-pnpm run check   # = pnpm run typecheck && pnpm run test && pnpm run build
+pnpm run check   # = typecheck && lint && test && build
 ```
 
-Plus `pnpm run lint` (ESLint). All four — typecheck, test, build, lint — must be green before commit.
+All four — typecheck, lint, test, build — must be green before commit.
 The gate is the contract: do not merge red, do not skip with `--no-verify`. (Reasoned inference: a setup PR that ships its own gate red teaches the team the gate is optional.)
 
 ## Testing expectations
@@ -63,8 +63,7 @@ A reviewer rejects a change that:
 
 ## PR checklist
 
-- [ ] `pnpm run check` green (typecheck + test + build).
-- [ ] `pnpm run lint` green.
+- [ ] `pnpm run check` green (typecheck + lint + test + build).
 - [ ] New/changed `lib/` logic is TDD'd and total over empty/partial input.
 - [ ] Components touched stay thin; interaction tests added if interactivity landed.
 - [ ] One reviewable concern; diff reviewable on a phone; commits are logical.

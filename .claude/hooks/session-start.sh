@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SessionStart hook: make a fresh web/mobile session immediately able to run the
-# quality gate (typecheck + test + build) without manual setup. Must never abort
-# the session — all failures are reported but non-fatal.
+# quality gate (typecheck + lint + test + build) without manual setup. Must never
+# abort the session — all failures are reported but non-fatal.
 set -uo pipefail
 
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -21,6 +21,6 @@ else
 fi
 
 echo "[session-start] Momentum OS ready."
-echo "[session-start] Quality gate before any commit:  pnpm run check   (typecheck + test + build)"
+echo "[session-start] Quality gate before any commit:  pnpm run check   (typecheck + lint + test + build)"
 echo "[session-start] Read CLAUDE.md for behavior rules, evidence protocol, and scope discipline."
 exit 0

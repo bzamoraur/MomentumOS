@@ -2,8 +2,8 @@
 
 > Purpose: the one file a new session (human or agent) reads to know exactly where the
 > project stands. Update it in any PR that changes behavior, entities, or scope
-> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (pilot-feedback
-> reprioritization — see §Decisions and §Queued work).
+> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-12** (CI/gate hardening:
+> lint folded into `check`, SHA-pinned actions, postcss override).
 > A dated, portfolio-facing audit lives at root [`PROJECT_EXPORT.md`](../PROJECT_EXPORT.md)
 > (control-center format, 2026-07-12); this file is the live one when they disagree.
 
@@ -14,16 +14,17 @@ input**. Differentiator: **longitudinal self-confrontation** with your own un-ed
 record. Not a habit tracker, not a score, not AI-authored insight. Local-first Next.js 15
 PWA; no backend, no auth, no analytics. First user: the owner.
 
-## Current state: MVP COMPLETE — pilot pending
+## Current state: MVP + record-gap fixes complete — pilot restart pending
 
 | Milestone | Status |
 |---|---|
-| GitHub PRs #1–#8 (skeleton → preferences) | ✅ all merged to `main` |
-| Quality gate (typecheck + 89 tests + build + lint) | ✅ green (82 on `main`; 89 with this PR) |
-| Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live, owner-verified on device |
-| Read-only optimization audit (`docs/AUDIT-2026-07.md`) | ✅ done — small hardening PRs queued |
-| **7-day pilot** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏸️ **started 2026-07-05, paused** — feedback ① exposed a core-visibility gap; **restart once the Record view (this PR) merges** |
-| Record-gap fixes (pilot feedback ①): durable/trusted persistence + in-app Record view | ✅ persistence merged (PR #10, ADR-0017); 🔨 Record view = this PR (ADR-0018) |
+| GitHub PRs #1–#11 (skeleton → record view + portfolio audit) | ✅ all merged to `main` |
+| Quality gate (typecheck + lint + 89 tests + build, lint now inside `check`) | ✅ green |
+| Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live — `momentum-os-seven.vercel.app` (verified) |
+| Read-only optimization audit (`docs/AUDIT-2026-07.md`) + portfolio export (root `PROJECT_EXPORT.md`) | ✅ done |
+| Record-gap fixes (pilot feedback ①) | ✅ both merged: persistence (PR #10, ADR-0017) + Record view (PR #11, ADR-0018) |
+| CI/gate hardening + postcss fix (Dependabot alert #1) | 🔨 **this PR** |
+| **7-day pilot restart** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏳ **owner action — the real next milestone** (first week, 2026-07-05, voided by feedback ①) |
 | Phase 2 wishlist | 🚧 parked behind a *valid* pilot (`BACKLOG.md` §4) |
 
 ## Shipped surface (what a user can do today)
@@ -102,14 +103,16 @@ ledger safe before a valid pilot:**
 
 1. **Durable/trusted persistence (ADR-0017):** request persistent storage, "saves
    automatically" signal, home-screen hint. ✅ merged (PR #10).
-2. **In-app Record view (ADR-0018, this PR):** read-only `/record` rendering the owner's own
+2. **In-app Record view (ADR-0018):** read-only `/record` rendering the owner's own
    past days verbatim (reuse `DailyDeck`), immutable, no score, empty-first; surfaces past
-   weekly verdicts. ⏳ in review.
+   weekly verdicts. ✅ merged (PR #11).
 
 **Then the audit hardening PRs (`docs/AUDIT-2026-07.md` §11–12), unchanged in substance:**
 
-3. **CI/gate hardening:** `permissions: contents: read`, SHA-pin actions, job timeout +
-   concurrency-cancel, `packageManager` field, fold lint into `pnpm run check`.
+3. **CI/gate hardening (this PR):** `permissions: contents: read`, SHA-pinned actions,
+   job timeout + concurrency-cancel, `packageManager` pin, lint folded into
+   `pnpm run check`, postcss ≥8.5.10 override (closes Dependabot alert #1;
+   `pnpm audit --prod` clean). ⏳ in review.
 4. **Test-gap closure:** export-buttons test (recovery escape hatch!), weekly-review
    recovery tests, migration edge tests (future schemaVersion; invalid preferences —
    validation semantics pinned in that PR, decision #5).
@@ -119,7 +122,8 @@ ledger safe before a valid pilot:**
 
 ## Key metrics (verified 2026-07-12)
 
-- Tests: **89/89 green** · Gate: green · Open PRs: 1 (record-view, this) · Open TODO/FIXME in code: 0
-- Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI) — no new deps
+- Tests: **89/89 green** · Gate: green · Open PRs: 1 (ci-hardening, this) · Open TODO/FIXME in code: 0
+- Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI) — no new deps;
+  `pnpm audit --prod` clean (postcss override)
 - First Load JS: ~102–121 kB per route; all routes static/client-local (now incl. `/record`)
 - Docs: 13 root + 5 in `docs/` — refreshed and coherent as of this snapshot

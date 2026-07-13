@@ -23,6 +23,11 @@ export const SCHEMA_VERSION = 2;
 export const STORAGE_KEY = "momentum-os:v1";
 export const BACKUP_KEY = "momentum-os:v1:corrupt-backup";
 
+/** The valid priority-cap range — one source of truth for the settings UI and
+ * load validation, so a widened UI range can never silently reset a saved cap. */
+export const MIN_PRIORITIES = 1;
+export const MAX_PRIORITIES = 5;
+
 export const DEFAULT_PREFERENCES: Preferences = {
   maxPriorities: 3,
   weekStartsOn: "monday",
@@ -62,7 +67,14 @@ export function serialize(state: MomentumState): string {
 /**
  * Total parse: null/blank -> empty; unparseable or shape-invalid -> corrupt (with
  * the raw blob preserved for recovery). A MISSING schemaVersion is treated as
- * corrupt-recover, never assumed to be the current version.
+ * corrupt-recover, never assumed to be the current version; the same goes for a
+ * FUTURE schemaVersion (written by a newer build we don't understand).
+ *
+ * Validation severity is deliberately asymmetric (ADR-0019): a structurally
+ * invalid ENTRY means the ledger itself is untrustworthy -> corrupt-recover,
+ * never silently drop or repair the record. Field-invalid PREFERENCES are
+ * disposable stances -> default-fill and load `ok`; a cosmetic default must
+ * never hold the sacred entries hostage in recovery mode.
  */
 export function deserialize(raw: string | null | undefined): LoadResult {
   if (raw == null || raw.trim() === "") {
@@ -75,7 +87,10 @@ export function deserialize(raw: string | null | undefined): LoadResult {
     return { status: "corrupt", state: emptyState(), raw };
   }
   if (isV2(parsed)) {
-    return { status: "ok", state: parsed };
+    return {
+      status: "ok",
+      state: { ...parsed, preferences: normalizePreferences(parsed.preferences) },
+    };
   }
   // Migrate a valid v1 blob forward so existing users are never dropped into
   // recovery by a schema bump (ADR-0012).
@@ -85,9 +100,52 @@ export function deserialize(raw: string | null | undefined): LoadResult {
   return { status: "corrupt", state: emptyState(), raw };
 }
 
+/**
+ * Default-fill invalid preference fields (ADR-0019). Total over any input:
+ * a field is kept only if it is valid on its own terms, otherwise it falls
+ * back to the labeled default. Valid fields survive untouched.
+ */
+export function normalizePreferences(v: unknown): Preferences {
+  const p = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
+  const maxPriorities =
+    typeof p.maxPriorities === "number" &&
+    Number.isInteger(p.maxPriorities) &&
+    p.maxPriorities >= MIN_PRIORITIES &&
+    p.maxPriorities <= MAX_PRIORITIES
+      ? p.maxPriorities
+      : DEFAULT_PREFERENCES.maxPriorities;
+  const weekStartsOn =
+    p.weekStartsOn === "monday" || p.weekStartsOn === "sunday"
+      ? p.weekStartsOn
+      : DEFAULT_PREFERENCES.weekStartsOn;
+  // Keep canonical order and drop unknown kinds; an empty array is a valid
+  // user choice (all prompts toggled off), a non-array is not.
+  const leveragePrompts = Array.isArray(p.leveragePrompts)
+    ? LEVERAGE_KINDS.filter((k) => (p.leveragePrompts as unknown[]).includes(k))
+    : [...DEFAULT_PREFERENCES.leveragePrompts];
+  return { maxPriorities, weekStartsOn, leveragePrompts };
+}
+
+/**
+ * The minimal per-entry shape the UI and signals hard-depend on (`date` sort
+ * key, `priorities.map`, keystone/notDoing rendering). Anything less means the
+ * ledger is damaged -> corrupt-recover (ADR-0019), never a silent drop.
+ */
+function isEntryShaped(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const e = v as Record<string, unknown>;
+  return (
+    typeof e.date === "string" &&
+    typeof e.keystone === "string" &&
+    typeof e.notDoing === "string" &&
+    Array.isArray(e.priorities)
+  );
+}
+
 /** Shared shape checks common to every version. */
 function hasCoreShape(s: Record<string, unknown>): boolean {
   if (typeof s.entries !== "object" || s.entries === null) return false;
+  if (!Object.values(s.entries).every(isEntryShaped)) return false;
   if (!Array.isArray(s.commitments)) return false;
   if (typeof s.preferences !== "object" || s.preferences === null) return false;
   return true;
@@ -110,7 +168,12 @@ function migrateV1toV2(v: unknown): MomentumState {
   const s = v as MomentumState;
   // v1 had no UI path that persisted a commitment (commitments were always [] in
   // a real store), so there is no v1 `outcome`/`outcomeNote` to lift into a review.
-  return { ...s, schemaVersion: 2, reviews: [] };
+  return {
+    ...s,
+    schemaVersion: 2,
+    reviews: [],
+    preferences: normalizePreferences(s.preferences),
+  };
 }
 
 /**

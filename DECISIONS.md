@@ -327,3 +327,33 @@ built now*. A future edit that added per-day completion % or streaks here would 
 score that ADR-0002 cut — explicitly out of bounds.
 **Source.** Pilot feedback ① (owner, 2026-07-05); differentiator-gap audit (this session);
 ADR-0004 (differentiator), ADR-0011 (empty-first / immutability), ADR-0002 (no score).
+
+## ADR-0019 — Load-validation semantics: entries are sacred, preferences are disposable
+**Context.** The audit (§10) found the migration edges unpinned: a stored blob with a
+**future** `schemaVersion`, a structurally invalid **entry**, or field-invalid
+**preferences** had no decided behavior — a refactor could silently change what loads.
+The owner delegated the preferences question (PROJECT_EXPORT decision ⑤) with "the best
+option you think of."
+**Decision.** Validation severity is **asymmetric by data class**:
+- **Entries (and unknown/future schema versions) → corrupt-recover.** The ledger is the
+  product; a structurally invalid entry (non-object, non-string `date`/`keystone`/
+  `notDoing`, non-array `priorities`) means the record is untrustworthy. The app never
+  silently drops or "repairs" entries — it archives the raw blob write-once and goes
+  read-only (ADR-0011), preserving everything for export. A future `schemaVersion` is
+  treated the same: data written by a newer build is not guessed at.
+- **Preferences → default-fill, load `ok`.** Preferences are labeled, editable stances
+  (ADR-0010) — disposable by definition. `normalizePreferences` keeps each valid field
+  and replaces each invalid one with its default (cap outside 1–5 or non-integer → 3;
+  unknown week start → monday; non-array prompts → all, unknown kinds dropped, canonical
+  order kept; an EMPTY prompts array is a valid user choice). A cosmetic default must
+  never hold the sacred entries hostage in recovery mode.
+- Normalization runs on both the v2 load path and the v1→v2 migration.
+**Status.** Accepted (test-gap PR). Pinned by tests: future-version, entry-shape, and
+preference-field cases in `lib/repository.test.ts`; the recovery escape hatch
+(`export-buttons`, byte-exact) and the `/review` recovery twin now have their own tests.
+**Consequences.** Refactors of the persistence layer are now guarded by pinned semantics
+(the audit's precondition for touching persistence/recovery). Deep per-field validation of
+optional entry fields (leverage kinds, energy range) is deliberately NOT done — the UI
+tolerates them and rejecting would corrupt-recover over data the user can still read.
+**Source.** Owner delegation (decision ⑤, 2026-07-12); audit §10; `product-critic` framing
+of the ledger-vs-stances distinction (ADR-0017/0018 context).

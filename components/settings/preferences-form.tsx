@@ -7,6 +7,8 @@ import {
   createLocalStorageRepository,
   emptyState,
   setPreferences,
+  MIN_PRIORITIES,
+  MAX_PRIORITIES,
   type MomentumState,
   type LoadResult,
   type MomentumRepository,
@@ -14,9 +16,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-
-const MIN_PRIORITIES = 1;
-const MAX_PRIORITIES = 5;
 
 /** Edits the labeled defaults (ADR-0010). Autosaves invisibly, like the deck. */
 export function PreferencesForm() {

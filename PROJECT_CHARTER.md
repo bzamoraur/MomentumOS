@@ -6,7 +6,7 @@
 A weekly decision-accountability instrument that confronts you with the gap between what you said mattered and what you actually did — using your own un-editable record, not a score.
 
 ## Target user
-The ambitious operator who already has tasks and tools and still drifts: a consultant or founder-operator whose scarce asset is senior judgment, who must make explicit trade-offs daily and protect one keystone. First user is the owner (b.zamora.urunuela@gmail.com) — a sample of one, dogfooding. *(Reasoned inference; the persona is a hypothesis until a second user runs the pilot — Open question.)*
+The ambitious operator who already has tasks and tools and still drifts: a consultant or founder-operator whose scarce asset is senior judgment, who must make explicit trade-offs daily and protect one keystone. First user is the owner — a sample of one, dogfooding. *(Reasoned inference; the persona is a hypothesis until a second user runs the pilot — Open question.)*
 
 ## The thesis (Product hypothesis)
 Confronting yourself with last week's explicit commitment, and with the objective trace of your own daily entries, changes this week's behavior more than a to-do list or a journal does. This is a bet, not a finding. The HBS reflection evidence is end-of-day skill-acquisition, not weekly goal review; generalizing it to our cadence is an extrapolation. Everything beyond this sentence is hypothesis or deferred.

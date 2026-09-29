@@ -2,8 +2,8 @@
 
 > Purpose: the one file a new session (human or agent) reads to know exactly where the
 > project stands. Update it in any PR that changes behavior, entities, or scope
-> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-13** (test-gap closure:
-> recovery/export/migration-edge tests; validation semantics pinned, ADR-0019).
+> (docs-sync rule, `CLAUDE.md` §10). Last updated: **2026-07-13** (operating-model:
+> Dependabot config adopted, guard hook declined — ADR-0020).
 > A dated, portfolio-facing audit lives at root [`PROJECT_EXPORT.md`](../PROJECT_EXPORT.md)
 > (control-center format, 2026-07-12); this file is the live one when they disagree.
 
@@ -18,13 +18,13 @@ PWA; no backend, no auth, no analytics. First user: the owner.
 
 | Milestone | Status |
 |---|---|
-| GitHub PRs #1–#11 (skeleton → record view + portfolio audit) | ✅ all merged to `main` |
-| Quality gate (typecheck + lint + 104 tests + build, lint now inside `check`) | ✅ green |
+| GitHub PRs #1–#13 (skeleton → record view + hardening + test gaps) | ✅ all merged to `main` |
+| Quality gate (typecheck + lint + 104 tests + build, lint inside `check`) | ✅ green |
 | Production deploy (Vercel, auto from `main`) + installable PWA | ✅ live — `momentum-os-seven.vercel.app` (verified) |
 | Read-only optimization audit (`docs/AUDIT-2026-07.md`) + portfolio export (root `PROJECT_EXPORT.md`) | ✅ done |
 | Record-gap fixes (pilot feedback ①) | ✅ both merged: persistence (PR #10, ADR-0017) + Record view (PR #11, ADR-0018) |
-| CI/gate hardening + postcss fix (Dependabot alert #1) | ✅ merged (PR #12) |
-| Test-gap closure: recovery escape hatch, migration edges, decision ⑤ (ADR-0019) | 🔨 **this PR** |
+| CI/gate hardening + postcss (PR #12) · test-gap closure + decision ⑤ (PR #13, ADR-0019) | ✅ merged |
+| Operating-model: Dependabot config (guard hook evaluated + declined, ADR-0020) | 🔨 **this PR** |
 | **7-day pilot restart** (`PROJECT_CHARTER.md` criteria, `docs/PILOT_GUIDE.md`) | ⏳ **owner action — the real next milestone** (first week, 2026-07-05, voided by feedback ①) |
 | Phase 2 wishlist | 🚧 parked behind a *valid* pilot (`BACKLOG.md` §4) |
 
@@ -78,6 +78,7 @@ and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
 | 0017 | Durable/trusted persistence (pilot-feedback pt.1): request persistent storage, "saves automatically" signal, home-screen hint |
 | 0018 | In-app Record view (pilot-feedback pt.2): read-only `/record` — own past days verbatim + weekly verdicts; no score |
 | 0019 | Load-validation semantics: entries corrupt-recover, preferences default-fill (decision ⑤) |
+| 0020 | Operating-model: Dependabot adopted; PreToolUse guard hook declined (solo-review, earns-its-place) |
 
 ## Decisions PENDING (owner)
 
@@ -90,9 +91,9 @@ and production from `main`. Details: `ARCHITECTURE.md`, `DATA_MODEL.md`.
    the project's real next milestone. Owner action.
 2. **LICENSE** — recorded/added in the dedicated LICENSE PR.
 3. **Repo security settings** (Dependabot alerts + secret-scanning push protection) — owner
-   GitHub-UI action; Dependabot config ships in the guard-hook PR.
+   GitHub-UI action (done: alert #1 fired). `.github/dependabot.yml` ships in this PR.
 4. **Auto-merge for docs-only PRs on green CI** — owner GitHub-UI action.
-5. **Preferences-validation semantics** — ✅ pinned: default-fill (ADR-0019, this PR).
+5. **Preferences-validation semantics** — ✅ pinned: default-fill (ADR-0019, PR #13).
 6. **Post-pilot:** which Phase 2 item (if any) earns an ADR — decided from a *valid* pilot's
    evidence (`BACKLOG.md` §4).
 
@@ -113,17 +114,18 @@ ledger safe before a valid pilot:**
    job timeout + concurrency-cancel, `packageManager` pin, lint folded into
    `pnpm run check`, postcss ≥8.5.10 override (closes Dependabot alert #1).
    ✅ merged (PR #12).
-4. **Test-gap closure (this PR):** export-buttons tests (recovery escape hatch,
-   byte-exact), weekly-review recovery tests, migration edges — future schemaVersion →
-   corrupt-recover; invalid entry shape → corrupt-recover; invalid preferences →
-   **default-fill** (decision #5 pinned, ADR-0019). ⏳ in review.
-5. **Operating-model:** PreToolUse guard hook for dangerous commands; Dependabot config.
-6. **LICENSE:** add MIT + `package.json` license field + ADR (decision #2).
-7. **Optional:** CSP headers; automated a11y smoke.
+4. **Test-gap closure (ADR-0019):** export-buttons tests (recovery escape hatch,
+   byte-exact), weekly-review recovery tests, migration edges — invalid preferences →
+   **default-fill** (decision #5). ✅ merged (PR #13).
+5. **Operating-model (ADR-0020, this PR):** `.github/dependabot.yml` (npm + actions,
+   weekly, advisory). PreToolUse guard hook built + reviewed, then **declined** on
+   earns-its-place grounds (solo owner reviews every command). ⏳ in review.
+6. **LICENSE:** add MIT + `package.json` license field + ADR (decision #2). ← last queued.
+7. **Optional (post-pilot):** CSP headers; automated a11y smoke.
 
 ## Key metrics (verified 2026-07-13)
 
-- Tests: **104/104 green** · Gate: green · Open PRs: 1 (test-gaps, this) · Open TODO/FIXME in code: 0
+- Tests: **104/104 green** · Gate: green · Open PRs: 1 (dependabot, this) · Open TODO/FIXME in code: 0
 - Dependencies: 6 runtime, 15 dev (lockfile committed, frozen in CI) — no new deps;
   `pnpm audit --prod` clean (postcss override)
 - First Load JS: ~102–121 kB per route; all routes static/client-local (now incl. `/record`)

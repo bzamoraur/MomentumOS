@@ -1,0 +1,25 @@
+# Dependabot (ADR-0020): advisory dependency + action-version PRs, human-merged.
+# Each PR must pass the existing CI gate; nothing auto-merges. Weekly cadence
+# keeps the noise low for a single-maintainer, mobile-review workflow.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencies"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
+      - "github-actions"
